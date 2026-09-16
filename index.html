@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eatings — Your Food Log</title>
+<meta name="description" content="Eatings is a private food tracker. Log what you eat, watch your daily calories and macros — all data stays on your device.">
+<meta name="theme-color" content="#D9713C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="statusbar"><span>Eatings</span><span>●●●</span></div>
+<div class="toprow">
+  <div class="toprow-left"><span class="dot"></span> Eatings</div>
+</div>
+
+<div class="wrap">
+
+  <!-- BOOT SKELETON -->
+  <div class="boot-skeleton" id="bootSkeleton" aria-hidden="true">
+    <div class="skel-headrow">
+      <div class="skel skel-title"></div>
+      <div class="skel skel-sub"></div>
+    </div>
+    <div class="skel-summary">
+      <div class="skel skel-ring"></div>
+      <div class="skel-stats">
+        <div class="skel skel-line w60"></div>
+        <div class="skel skel-line w40"></div>
+        <div class="skel skel-line w40"></div>
+      </div>
+    </div>
+    <div class="skel-list">
+      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w70"></div><div class="skel skel-line w50"></div></div></div>
+      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w60"></div><div class="skel skel-line w40"></div></div></div>
+      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w80"></div><div class="skel skel-line w45"></div></div></div>
+    </div>
+  </div>
+
+  <div id="appContent" class="app-content-hidden">
+
+  <!-- TODAY / DAY VIEW PAGE -->
+  <div class="page active" id="page-today">
+    <div class="head-row">
+      <div class="head-title">
+        <h1 id="dayTitle">Today</h1>
+        <p id="daySub">—</p>
+      </div>
+      <div class="head-actions">
+        <div class="sq-btn" id="prevDayBtn" title="Previous day">‹</div>
+        <div class="sq-btn" id="nextDayBtn" title="Next day">›</div>
+        <div class="sq-btn" id="settingsBtn" title="More">⚙</div>
+      </div>
+    </div>
+    <button class="jump-today-btn" id="jumpTodayBtn" style="display:none;">Jump to today →</button>
+
+    <div class="weighin-banner" id="weighinBanner" style="display:none;">
+      <div class="wb-text"><strong>Weekly weigh-in</strong><span>How much do you weigh today?</span></div>
+      <input type="number" inputmode="decimal" id="wbWeightInput" placeholder="kg" step="0.1">
+      <button type="button" id="wbLogBtn">Log</button>
+      <button type="button" class="wb-dismiss" id="wbDismissBtn" aria-label="Dismiss">✕</button>
+    </div>
+
+    <div class="summary-card">
+      <div class="cal-hero">
+        <div class="cal-ring" id="calRing">
+          <div class="cal-hole">
+            <div class="cr-value" id="calValue">0</div>
+            <div class="cr-label" id="calLabel">calories</div>
+          </div>
+        </div>
+        <div class="cal-stats">
+          <div class="cstat"><div class="label">Goal</div><div class="value" id="calGoalStat">—</div></div>
+          <div class="cstat"><div class="label">Remaining</div><div class="value" id="calRemainStat">—</div></div>
+          <div class="cstat"><div class="label">Entries</div><div class="value" id="calCountStat">0</div></div>
+        </div>
+      </div>
+      <div class="macro-bars" id="macroBars"></div>
+    </div>
+
+    <div id="mealSections"></div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div class="page" id="page-history">
+    <div class="head-row" style="margin-top:20px;">
+      <div class="head-title"><h1 style="font-size:22px;">History</h1><p>Every day you've logged</p></div>
+    </div>
+    <div class="history-stats" id="historyStats"></div>
+    <div class="heat-legend" id="heatLegend" style="display:none;">
+      <span class="hl-item"><i class="hl-dot" style="background:var(--green)"></i>Under goal</span>
+      <span class="hl-item"><i class="hl-dot" style="background:#E3A335"></i>Near goal</span>
+      <span class="hl-item"><i class="hl-dot" style="background:var(--red)"></i>Over goal</span>
+    </div>
+    <div id="historyContent"></div>
+    <div class="settings-section-title" id="weightHistTitle" style="margin:22px 2px 10px;display:none;">Weight check-ins</div>
+    <div id="weightHistContent"></div>
+  </div>
+
+  <!-- FOODS PAGE -->
+  <div class="page" id="page-foods">
+    <div class="head-row" style="margin-top:20px;">
+      <div class="head-title"><h1 style="font-size:22px;">Foods</h1><p>Tap one to log it instantly</p></div>
+    </div>
+    <div id="foodsContent"></div>
+  </div>
+
+  <!-- MORE PAGE -->
+  <div class="page" id="page-more">
+    <div class="head-row" style="margin-top:20px;">
+      <div class="head-title"><h1 style="font-size:22px;">More</h1><p>Goals, appearance, and your data</p></div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Your profile</div>
+      <div class="seg-control" id="sexToggle">
+        <button type="button" class="seg-btn" data-sex="female">Female</button>
+        <button type="button" class="seg-btn" data-sex="male">Male</button>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Age</label>
+          <input type="number" inputmode="numeric" id="pAge" placeholder="e.g. 28">
+        </div>
+        <div class="field">
+          <label>Height (cm)</label>
+          <input type="number" inputmode="numeric" id="pHeight" placeholder="e.g. 165">
+        </div>
+      </div>
+      <div class="field">
+        <label>Current weight (kg)</label>
+        <input type="number" inputmode="decimal" id="pWeight" placeholder="e.g. 60" step="0.1">
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Activity level</label>
+        <select id="pActivity" class="select-field">
+          <option value="sedentary">Sedentary — little or no exercise</option>
+          <option value="light">Light — active 1–3 days/week</option>
+          <option value="moderate">Moderate — active 3–5 days/week</option>
+          <option value="active">Active — active 6–7 days/week</option>
+          <option value="veryactive">Very active — hard daily exercise</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Your goal</div>
+      <div class="seg-control" id="goalTypeToggle">
+        <button type="button" class="seg-btn" data-goal="lose">Lose weight</button>
+        <button type="button" class="seg-btn" data-goal="maintain">Maintain</button>
+        <button type="button" class="seg-btn" data-goal="gain">Gain weight</button>
+      </div>
+      <div class="field-row" id="goalTargetRow">
+        <div class="field">
+          <label>Target weight (kg)</label>
+          <input type="number" inputmode="decimal" id="pTargetWeight" placeholder="e.g. 55" step="0.1">
+        </div>
+        <div class="field">
+          <label>Reach it in (days)</label>
+          <input type="number" inputmode="numeric" id="pTimeframe" placeholder="e.g. 60">
+        </div>
+      </div>
+      <button class="btn-save" id="calcGoalBtn" style="width:100%;margin-top:2px;">Calculate my daily calories</button>
+
+      <div class="goal-result" id="goalResult" style="display:none;">
+        <div class="gr-row"><span>BMR</span><b id="grBmr">—</b></div>
+        <div class="gr-row"><span>Maintenance (TDEE)</span><b id="grTdee">—</b></div>
+        <div class="gr-row highlight"><span>Your daily target</span><b id="grGoal">—</b></div>
+        <p class="gr-note" id="grNote"></p>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Daily goals</div>
+      <p class="gr-note" style="margin-top:-4px;">Filled in automatically when you calculate above — edit any of these by hand any time.</p>
+      <div class="field">
+        <label>Calorie goal</label>
+        <input type="number" inputmode="numeric" id="goalCalories" placeholder="e.g. 2000">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Protein (g)</label>
+          <input type="number" inputmode="numeric" id="goalProtein" placeholder="—">
+        </div>
+        <div class="field">
+          <label>Carbs (g)</label>
+          <input type="number" inputmode="numeric" id="goalCarbs" placeholder="—">
+        </div>
+        <div class="field">
+          <label>Fat (g)</label>
+          <input type="number" inputmode="numeric" id="goalFat" placeholder="—">
+        </div>
+      </div>
+      <button class="btn-save" id="saveGoalsBtn" style="width:100%;margin-top:6px;">Save goals</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Weekly weigh-in</div>
+      <p class="gr-note" style="margin-top:-4px;" id="weighInStatus">Log your weight once a week and I'll keep your calorie goal on track toward your target.</p>
+      <div class="field-row" style="align-items:flex-end;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Today's weight (kg)</label>
+          <input type="number" inputmode="decimal" id="wiWeight" placeholder="e.g. 59.4" step="0.1">
+        </div>
+        <button class="btn-save" id="wiLogBtn" style="flex:none;width:auto;padding:11px 18px;margin-bottom:0;">Log</button>
+      </div>
+      <div id="weighInRecent"></div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Appearance</div>
+      <div class="seg-control" id="themeToggle">
+        <button type="button" class="seg-btn" data-theme="light">Light</button>
+        <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+        <button type="button" class="seg-btn active" data-theme="system">System</button>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="settings-menu-btn" id="moreExportBtn"><span class="mi">⇩</span> Export backup (.json)</button>
+      <button class="settings-menu-btn" id="moreImportBtn"><span class="mi">⇧</span> Import backup</button>
+      <button class="settings-menu-btn danger" id="moreResetBtn"><span class="mi">⟲</span> Reset all data</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+    </div>
+    <p style="font-size:12.5px;color:var(--gray);text-align:center;margin-top:24px;line-height:1.6;">
+      Everything here lives only on this device.<br>Export a backup before switching phones or browsers.
+    </p>
+  </div>
+
+  </div><!-- /#appContent -->
+
+</div>
+
+<button class="fab" id="fabBtn">+</button>
+
+<div class="bottomnav">
+  <div class="nav-item active" data-page="today"><span>🍽</span>Today</div>
+  <div class="nav-item" data-page="history"><span>📅</span>History</div>
+  <div class="nav-item" data-page="foods"><span>⭐</span>Foods</div>
+  <div class="nav-item" data-page="more"><span>⋯</span>More</div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-msg" id="toastMsg"></span>
+  <button class="toast-undo" id="toastUndoBtn" style="display:none;">Undo</button>
+</div>
+
+<!-- generic confirm sheet -->
+<div class="overlay" id="confirmOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p class="sheet-sub" id="confirmSub"></p>
+    <div class="sheet-actions">
+      <button class="btn-cancel" id="confirmCancelBtn">Cancel</button>
+      <button class="btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- add / edit entry sheet -->
+<div class="overlay" id="entryOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header-row">
+      <h2 id="entryFormTitle">Log food</h2>
+      <button class="sheet-x" id="entryCloseX" aria-label="Close">✕</button>
+    </div>
+
+    <div class="seg-control" id="mealToggle">
+      <button type="button" class="seg-btn" data-meal="breakfast">Breakfast</button>
+      <button type="button" class="seg-btn" data-meal="lunch">Lunch</button>
+      <button type="button" class="seg-btn" data-meal="dinner">Dinner</button>
+      <button type="button" class="seg-btn" data-meal="snack">Snack</button>
+    </div>
+
+    <button type="button" class="pick-saved-btn" id="pickSavedBtn">⭐ Pick from your saved foods</button>
+
+    <div class="field" style="position:relative;">
+      <label>What did you eat?</label>
+      <input type="text" id="eName" placeholder="e.g. Grilled chicken salad" autocomplete="off">
+      <div class="suggest-dropdown" id="eSuggestDropdown"></div>
+    </div>
+
+    <div class="field">
+      <label>Calories</label>
+      <input type="number" inputmode="numeric" id="eCalories" placeholder="0">
+    </div>
+
+    <button type="button" class="macro-toggle-btn" id="macroToggleBtn">+ Add protein / carbs / fat</button>
+    <div class="field-row" id="macroFields" style="display:none;">
+      <div class="field">
+        <label>Protein (g)</label>
+        <input type="number" inputmode="numeric" id="eProtein" placeholder="—">
+      </div>
+      <div class="field">
+        <label>Carbs (g)</label>
+        <input type="number" inputmode="numeric" id="eCarbs" placeholder="—">
+      </div>
+      <div class="field">
+        <label>Fat (g)</label>
+        <input type="number" inputmode="numeric" id="eFat" placeholder="—">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Time</label>
+      <input type="time" id="eTime">
+    </div>
+
+    <div class="field">
+      <div class="settings-row" style="margin-bottom:0;">
+        <div class="settings-row-text"><strong>Save to Foods</strong><span>Quick-add this next time</span></div>
+        <button type="button" class="toggle-switch" id="eSaveFoodToggle"><span class="knob"></span></button>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn-cancel" id="entryFormCancel">Cancel</button>
+      <button class="btn-save" id="entryFormSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- entry action sheet (edit / delete) -->
+<div class="overlay" id="actionOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="actionTitle">Manage entry</h2>
+    <p class="sheet-sub" id="actionSub"></p>
+    <button class="choice-btn" id="actionEdit">
+      <div class="choice-icon edit">✎</div>
+      <div class="choice-text"><strong>Edit</strong><span>Change name, calories, or meal</span></div>
+    </button>
+    <button class="choice-btn" id="actionDelete">
+      <div class="choice-icon delete">🗑</div>
+      <div class="choice-text"><strong>Delete</strong><span>Remove this entry</span></div>
+    </button>
+    <button class="btn-cancel" id="actionCancel" style="width:100%;">Cancel</button>
+  </div>
+</div>
+
+<!-- saved food form sheet -->
+<div class="overlay" id="foodFormOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header-row">
+      <h2 id="foodFormTitle">Add food</h2>
+      <button class="sheet-x" id="foodFormCloseX" aria-label="Close">✕</button>
+    </div>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="fName" placeholder="e.g. Protein shake">
+    </div>
+    <div class="field">
+      <label>Calories</label>
+      <input type="number" inputmode="numeric" id="fCalories" placeholder="0">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Protein (g)</label>
+        <input type="number" inputmode="numeric" id="fProtein" placeholder="—">
+      </div>
+      <div class="field">
+        <label>Carbs (g)</label>
+        <input type="number" inputmode="numeric" id="fCarbs" placeholder="—">
+      </div>
+      <div class="field">
+        <label>Fat (g)</label>
+        <input type="number" inputmode="numeric" id="fFat" placeholder="—">
+      </div>
+    </div>
+    <div class="field">
+      <label>Icon</label>
+      <div class="icon-picker" id="foodIconPicker"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" id="foodFormCancel">Cancel</button>
+      <button class="btn-save" id="foodFormSave">Save food</button>
+    </div>
+    <button class="btn-delete" id="foodFormDelete" style="display:none;">Delete this food</button>
+  </div>
+</div>
+
+<!-- quick-log meal picker (tapping a saved food) -->
+<div class="overlay" id="quickLogOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Log to which meal?</h2>
+    <p class="sheet-sub" id="quickLogSub"></p>
+    <div class="quick-meal-grid">
+      <button class="quick-meal-btn" data-meal="breakfast">🌅<span>Breakfast</span></button>
+      <button class="quick-meal-btn" data-meal="lunch">☀️<span>Lunch</span></button>
+      <button class="quick-meal-btn" data-meal="dinner">🌙<span>Dinner</span></button>
+      <button class="quick-meal-btn" data-meal="snack">🍪<span>Snack</span></button>
+    </div>
+    <button class="btn-cancel" id="quickLogCancel" style="width:100%;margin-top:4px;">Cancel</button>
+  </div>
+</div>
+
+<!-- pick saved food (from within add flow) -->
+<div class="overlay" id="foodPickerOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header-row">
+      <h2>Preset foods</h2>
+      <button class="sheet-x" id="foodPickerCloseX" aria-label="Close">✕</button>
+    </div>
+    <p class="sheet-sub">Tap one to fill in the details below</p>
+    <div id="foodPickerList"></div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>
