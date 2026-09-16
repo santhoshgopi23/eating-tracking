@@ -38,7 +38,7 @@
     entries: [],
     foods: [],
     weights: [],
-    settings: { calorieGoal: null, proteinGoal: null, carbsGoal: null, fatGoal: null, theme: "system", weighinDismissedOn: null },
+    settings: { calorieGoal: null, proteinGoal: null, carbsGoal: null, fatGoal: null, theme: "system", textSize: "medium", weighinDismissedOn: null },
     profile: Object.assign({}, DEFAULT_PROFILE),
     viewDate: todayStr(),
     activePage: "today",
@@ -50,6 +50,7 @@
     foodSelectedIcon: FOOD_ICONS[0],
     profileSexSel: null,
     profileGoalSel: "maintain",
+    activeCalcTab: "calculate",
     quickLogFoodId: null,
     lastDeleted: null // { type:'entry'|'food', data, index }
   };
@@ -188,6 +189,13 @@
     document.documentElement.setAttribute("data-theme", state.settings.theme || "system");
   }
 
+  // ---------------- text size ----------------
+  var TEXT_SIZE_ZOOM = { small: 0.9, medium: 1, large: 1.15, xlarge: 1.3 };
+  function applyTextSize() {
+    var zoom = TEXT_SIZE_ZOOM[state.settings.textSize] || 1;
+    document.documentElement.style.zoom = zoom;
+  }
+
   // ---------------- toast ----------------
   var toastTimer = null;
   function showToast(msg, undoFn) {
@@ -227,13 +235,18 @@
   }
 
   // ---------------- page switching ----------------
+  var SETTINGS_PAGES = ["more", "settings-calc", "settings-data", "settings-appearance", "settings-textsize"];
   function switchPage(page) {
     state.activePage = page;
     document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
     document.getElementById("page-" + page).classList.add("active");
+    // settings sub-pages all belong under the "Settings" tab for nav-highlight purposes
+    var navPage = SETTINGS_PAGES.indexOf(page) > -1 ? "more" : page;
     document.querySelectorAll(".nav-item").forEach(function (n) {
-      n.classList.toggle("active", n.getAttribute("data-page") === page);
+      n.classList.toggle("active", n.getAttribute("data-page") === navPage);
     });
+    // the + button doesn't apply inside Settings — logging food happens from Today/Foods
+    document.getElementById("fabBtn").style.display = SETTINGS_PAGES.indexOf(page) > -1 ? "none" : "flex";
     renderAll();
     window.scrollTo(0, 0);
   }
@@ -326,31 +339,8 @@
         section.appendChild(renderEntryRow(entry));
       });
 
-      var addBtn = document.createElement("button");
-      addBtn.className = "meal-add-btn";
-      addBtn.textContent = "+ Add to " + MEAL_LABEL[mealKey];
-      addBtn.addEventListener("click", function () { openEntryForm(null, mealKey); });
-      section.appendChild(addBtn);
-
       container.appendChild(section);
     });
-
-    // meals with nothing logged yet - offer quick add row at bottom
-    var loggedMeals = MEAL_ORDER.filter(function (mk) { return dayEntries.some(function (e) { return e.meal === mk; }); });
-    var remaining = MEAL_ORDER.filter(function (mk) { return loggedMeals.indexOf(mk) === -1; });
-    if (remaining.length) {
-      var moreSection = document.createElement("div");
-      moreSection.className = "meal-section";
-      remaining.forEach(function (mk) {
-        var btn = document.createElement("button");
-        btn.className = "meal-add-btn";
-        btn.textContent = "+ Add " + MEAL_LABEL[mk];
-        btn.style.marginBottom = "8px";
-        btn.addEventListener("click", function () { openEntryForm(null, mk); });
-        moreSection.appendChild(btn);
-      });
-      container.appendChild(moreSection);
-    }
   }
 
   function renderEntryRow(entry) {
@@ -388,12 +378,12 @@
   var HEAT_RED = hexRgb("C24B3F");
 
   // pct = calories / goal. Returns {bg, border, fg} css color strings for the day box.
+  // Two-color read: calories at or under the goal -> green, over the goal -> red.
   function heatColorForPct(pct) {
     if (pct === null) {
       return { bg: "var(--card)", border: "var(--border)", fg: "var(--ink)", sub: "var(--gray)" };
     }
-    var ratio = clamp((pct - 0.7) / 0.8, 0, 1); // 0.7x goal -> fully green, 1.5x goal -> fully red
-    var rgb = ratio <= 0.5 ? mixRgb(HEAT_GREEN, HEAT_AMBER, ratio / 0.5) : mixRgb(HEAT_AMBER, HEAT_RED, (ratio - 0.5) / 0.5);
+    var rgb = pct > 1 ? HEAT_RED : HEAT_GREEN;
     var solid = "rgb(" + rgb.join(",") + ")";
     var bg = "rgba(" + rgb.join(",") + ",0.14)";
     return { bg: bg, border: "rgba(" + rgb.join(",") + ",0.45)", fg: solid, sub: solid };
@@ -457,16 +447,9 @@
       box.style.background = heat.bg;
       box.style.borderColor = heat.border;
 
-      var metaStr = totals.count + " " + (totals.count === 1 ? "entry" : "entries");
-      if (goal) {
-        var delta = Math.round(totals.calories - goal);
-        metaStr += " · " + (delta > 0 ? "+" + delta : delta) + " cal";
-      }
-
       box.innerHTML =
         '<div class="db-date">' + formatDateHuman(dateStr) + '</div>' +
-        '<div class="db-cal" style="color:' + heat.fg + ';">' + fmtCal(totals.calories) + '<span>cal</span></div>' +
-        '<div class="db-meta" style="color:' + heat.sub + ';">' + metaStr + '</div>';
+        '<div class="db-cal" style="color:' + heat.fg + ';">' + fmtCal(totals.calories) + '<span>cal</span></div>';
       box.addEventListener("click", function () {
         state.viewDate = dateStr;
         switchPage("today");
@@ -550,11 +533,18 @@
     document.querySelectorAll("#themeToggle .seg-btn").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-theme") === (state.settings.theme || "system"));
     });
+    document.querySelectorAll("#textSizeToggle .seg-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-textsize") === (state.settings.textSize || "medium"));
+    });
     renderProfileForm();
     renderWeighInRecent();
   }
 
   // ---------------- profile / goal calculator UI ----------------
+  // "Calculate" (this section) is a plain calculator: it previews a suggested
+  // target from the profile fields but never touches the saved goal until the
+  // person explicitly taps "Use this as my goal". The saved goal itself lives
+  // in the separate "My Data" tab (see #goalCalories etc. below).
   function renderProfileForm() {
     var p = state.profile;
     document.getElementById("pAge").value = p.age || "";
@@ -571,38 +561,21 @@
       b.classList.toggle("active", b.getAttribute("data-goal") === state.profileGoalSel);
     });
     document.getElementById("goalTargetRow").style.display = state.profileGoalSel === "maintain" ? "none" : "flex";
-
-    // show the last calculated result, if we have a complete profile on record
-    var plan = computeGoalPlan(p);
-    var resultEl = document.getElementById("goalResult");
-    if (plan && state.settings.calorieGoal) {
-      resultEl.style.display = "block";
-      document.getElementById("grBmr").textContent = plan.bmr + " cal";
-      document.getElementById("grTdee").textContent = plan.tdee + " cal";
-      document.getElementById("grGoal").textContent = state.settings.calorieGoal + " cal/day";
-      var noteEl = document.getElementById("grNote");
-      if (p.goalType === "maintain") {
-        noteEl.textContent = "This keeps your weight steady based on your activity level.";
-      } else {
-        var verb = p.goalType === "lose" ? "deficit" : "surplus";
-        noteEl.textContent = "Includes a " + Math.abs(plan.dailyAdjustment) + " cal/day " + verb + " to reach " +
-          p.targetWeightKg + " kg in about " + p.timeframeDays + " days. Adjusted automatically as you log your weekly weight.";
-      }
-    } else {
-      resultEl.style.display = "none";
-    }
   }
 
-  function applyCalculatedGoal() {
-    var p = state.profile;
-    p.sex = state.profileSexSel;
-    p.age = num(document.getElementById("pAge").value);
-    p.heightCm = num(document.getElementById("pHeight").value);
-    p.weightKg = num(document.getElementById("pWeight").value);
-    p.activityLevel = document.getElementById("pActivity").value;
-    p.goalType = state.profileGoalSel;
-    p.targetWeightKg = num(document.getElementById("pTargetWeight").value);
-    p.timeframeDays = num(document.getElementById("pTimeframe").value);
+  // Reads the profile form, computes a plan, and shows it as a preview only —
+  // nothing is saved yet.
+  function previewCalculatedGoal() {
+    var p = {
+      sex: state.profileSexSel,
+      age: num(document.getElementById("pAge").value),
+      heightCm: num(document.getElementById("pHeight").value),
+      weightKg: num(document.getElementById("pWeight").value),
+      activityLevel: document.getElementById("pActivity").value,
+      goalType: state.profileGoalSel,
+      targetWeightKg: num(document.getElementById("pTargetWeight").value),
+      timeframeDays: num(document.getElementById("pTimeframe").value)
+    };
 
     if (!p.sex) { showToast("Pick a sex so I can estimate your calories"); return; }
     if (!p.age || !p.heightCm || !p.weightKg) { showToast("Fill in age, height and weight first"); return; }
@@ -613,9 +586,45 @@
     var plan = computeGoalPlan(p);
     if (!plan) { showToast("Couldn't calculate — check your numbers"); return; }
 
+    state.calcPreviewProfile = p;
+    state.calcPreviewPlan = plan;
+
+    var resultEl = document.getElementById("goalResult");
+    resultEl.style.display = "block";
+    document.getElementById("grBmr").textContent = plan.bmr + " cal";
+    document.getElementById("grTdee").textContent = plan.tdee + " cal";
+    document.getElementById("grGoal").textContent = plan.calorieGoal + " cal/day";
+    var noteEl = document.getElementById("grNote");
+    if (p.goalType === "maintain") {
+      noteEl.textContent = "This keeps your weight steady based on your activity level.";
+    } else {
+      var verb = p.goalType === "lose" ? "deficit" : "surplus";
+      // use the actual gap between the target and maintenance calories, since a safety
+      // cap or the minimum-calorie floor can trim the theoretical daily adjustment
+      var actualAdjustment = Math.abs(plan.calorieGoal - plan.tdee);
+      noteEl.textContent = "Includes a " + actualAdjustment + " cal/day " + verb + " to reach " +
+        p.targetWeightKg + " kg in about " + p.timeframeDays + " days.";
+    }
+  }
+
+  // Saves the previewed plan as the actual goal ("My Data").
+  function applyPreviewToGoals() {
+    var p = state.calcPreviewProfile;
+    var plan = state.calcPreviewPlan;
+    if (!p || !plan) return;
+
+    var profile = state.profile;
+    profile.sex = p.sex;
+    profile.age = p.age;
+    profile.heightCm = p.heightCm;
+    profile.weightKg = p.weightKg;
+    profile.activityLevel = p.activityLevel;
+    profile.goalType = p.goalType;
+    profile.targetWeightKg = p.targetWeightKg;
+    profile.timeframeDays = p.timeframeDays;
     // start a fresh trajectory baseline from today, so weekly check-ins track against this plan
-    p.startDate = todayStr();
-    p.startWeightKg = p.weightKg;
+    profile.startDate = todayStr();
+    profile.startWeightKg = p.weightKg;
     saveProfile();
 
     state.settings.calorieGoal = plan.calorieGoal;
@@ -626,6 +635,17 @@
 
     renderAll();
     showToast("Daily target set to " + plan.calorieGoal + " cal");
+    setCalcTab("mydata");
+  }
+
+  // ---------------- calculator tabs (Calculate / My Data) ----------------
+  function setCalcTab(tab) {
+    state.activeCalcTab = tab;
+    document.querySelectorAll("#calcTabToggle .seg-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-calctab") === tab);
+    });
+    document.getElementById("calcTabCalculate").style.display = tab === "calculate" ? "block" : "none";
+    document.getElementById("calcTabMyData").style.display = tab === "mydata" ? "block" : "none";
   }
 
   // ---------------- weekly weigh-in ----------------
@@ -979,7 +999,7 @@
 
   // ---------------- export / import ----------------
   function exportBackup() {
-    var data = { entries: state.entries, foods: state.foods, settings: state.settings, exportedAt: new Date().toISOString(), app: "eatings", version: 1 };
+    var data = { entries: state.entries, foods: state.foods, settings: state.settings, profile: state.profile, weights: state.weights, exportedAt: new Date().toISOString(), app: "eatings", version: 2 };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -1000,9 +1020,14 @@
       confirmDialog("Import backup?", "This replaces all current entries, foods, and goals on this device with the backup's data.", function () {
         state.entries = Array.isArray(data.entries) ? data.entries : [];
         state.foods = Array.isArray(data.foods) ? data.foods : [];
-        state.settings = Object.assign({ calorieGoal: null, proteinGoal: null, carbsGoal: null, fatGoal: null, theme: "system" }, data.settings || {});
-        saveEntries(); saveFoods(); saveSettings();
+        state.settings = Object.assign({ calorieGoal: null, proteinGoal: null, carbsGoal: null, fatGoal: null, theme: "system", textSize: "medium" }, data.settings || {});
+        state.profile = Object.assign({}, DEFAULT_PROFILE, data.profile || {});
+        state.weights = Array.isArray(data.weights) ? data.weights : [];
+        state.profileSexSel = state.profile.sex;
+        state.profileGoalSel = state.profile.goalType || "maintain";
+        saveEntries(); saveFoods(); saveSettings(); saveProfile(); saveWeights();
         applyTheme();
+        applyTextSize();
         state.viewDate = todayStr();
         renderAll();
         showToast("Backup imported");
@@ -1125,7 +1150,11 @@
         document.getElementById("goalTargetRow").style.display = state.profileGoalSel === "maintain" ? "none" : "flex";
       });
     });
-    document.getElementById("calcGoalBtn").addEventListener("click", applyCalculatedGoal);
+    document.getElementById("calcGoalBtn").addEventListener("click", previewCalculatedGoal);
+    document.getElementById("applyCalcBtn").addEventListener("click", applyPreviewToGoals);
+    document.querySelectorAll("#calcTabToggle .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { setCalcTab(btn.getAttribute("data-calctab")); });
+    });
 
     // more page: weekly weigh-in
     document.getElementById("wiLogBtn").addEventListener("click", function () {
@@ -1159,11 +1188,35 @@
       ev.target.value = "";
     });
     document.getElementById("moreResetBtn").addEventListener("click", function () {
-      confirmDialog("Reset all data?", "This permanently deletes every entry, saved food, and goal on this device. This can't be undone.", function () {
+      confirmDialog("Reset all data?", "This permanently deletes every entry, saved food, goal, profile, and weigh-in on this device. This can't be undone.", function () {
         localStorage.removeItem(LS_ENTRIES);
         localStorage.removeItem(LS_FOODS);
         localStorage.removeItem(LS_SETTINGS);
+        localStorage.removeItem(LS_PROFILE);
+        localStorage.removeItem(LS_WEIGHTS);
         location.reload();
+      });
+    });
+
+    // settings: list navigation + back buttons
+    document.querySelectorAll(".settings-list-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-settings-target");
+        if (target === "settings-calc") { setCalcTab("calculate"); }
+        switchPage(target);
+      });
+    });
+    document.querySelectorAll(".settings-back-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchPage(btn.getAttribute("data-back")); });
+    });
+
+    // settings: text size
+    document.querySelectorAll("#textSizeToggle .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.settings.textSize = btn.getAttribute("data-textsize");
+        saveSettings();
+        applyTextSize();
+        renderMore();
       });
     });
 
@@ -1181,7 +1234,9 @@
   function init() {
     load();
     applyTheme();
+    applyTextSize();
     wireEvents();
+    setCalcTab(state.activeCalcTab);
     renderAll();
     revealApp();
 
