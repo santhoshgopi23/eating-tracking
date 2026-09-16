@@ -26,6 +26,7 @@
   };
 
   var KCAL_PER_KG = 7700; // approx kcal stored per kg of body fat
+  var MAX_WEEKLY_CHANGE_KG = 1; // safe upper limit for weekly weight change (loss or gain)
 
   var DEFAULT_PROFILE = {
     sex: null, age: null, heightCm: null, weightKg: null,
@@ -561,12 +562,16 @@
       b.classList.toggle("active", b.getAttribute("data-goal") === state.profileGoalSel);
     });
     document.getElementById("goalTargetRow").style.display = state.profileGoalSel === "maintain" ? "none" : "flex";
+
+    // Re-run the calculation against whatever is currently in the form, so the
+    // result/error shown always matches the latest inputs and never lingers stale.
+    showGoalTargetError(null);
+    updateCalculator(false);
   }
 
-  // Reads the profile form, computes a plan, and shows it as a preview only —
-  // nothing is saved yet.
-  function previewCalculatedGoal() {
-    var p = {
+  // Reads the current state of the profile/goal form fields into a plain object.
+  function readProfileForm() {
+    return {
       sex: state.profileSexSel,
       age: num(document.getElementById("pAge").value),
       heightCm: num(document.getElementById("pHeight").value),
@@ -576,20 +581,92 @@
       targetWeightKg: num(document.getElementById("pTargetWeight").value),
       timeframeDays: num(document.getElementById("pTimeframe").value)
     };
+  }
 
-    if (!p.sex) { showToast("Pick a sex so I can estimate your calories"); return; }
-    if (!p.age || !p.heightCm || !p.weightKg) { showToast("Fill in age, height and weight first"); return; }
-    if (p.goalType !== "maintain" && (!p.targetWeightKg || !p.timeframeDays)) {
-      showToast("Add a target weight and timeframe"); return;
+  // Validates the target weight against the goal direction and a safe rate of change.
+  // Returns an error message string if the target should be blocked, or null if it's OK.
+  // Only called once target weight + timeframe are both present (goalType !== maintain).
+  function validateGoalTarget(p) {
+    if (p.goalType === "lose" && p.targetWeightKg >= p.weightKg) {
+      return "Target weight must be lower than your current weight (" + p.weightKg + " kg).";
+    }
+    if (p.goalType === "gain" && p.targetWeightKg <= p.weightKg) {
+      return "Target weight must be higher than your current weight (" + p.weightKg + " kg).";
+    }
+    var weeks = p.timeframeDays / 7;
+    var weeklyChangeKg = Math.abs(p.targetWeightKg - p.weightKg) / weeks;
+    if (weeklyChangeKg > MAX_WEEKLY_CHANGE_KG) {
+      return "That's about " + round1(weeklyChangeKg) + " kg/week — too fast to be safe. " +
+        "Try a longer timeframe (max recommended is " + MAX_WEEKLY_CHANGE_KG + " kg/week).";
+    }
+    return null;
+  }
+
+  function round1(n) { return Math.round(n * 10) / 10; }
+
+  function showGoalTargetError(msg) {
+    var el = document.getElementById("goalTargetError");
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.style.display = "block";
+    } else {
+      el.textContent = "";
+      el.style.display = "none";
+    }
+  }
+
+  // Reads the profile form, validates it, and either shows a fresh result preview
+  // or blocks with an inline error — nothing is saved until "Use this as my goal".
+  // Runs on every form change so the result never goes stale; `explicit` is true
+  // only when triggered by the Calculate button, to surface reminder toasts for
+  // fields that are simply still empty (not shown on every keystroke).
+  function updateCalculator(explicit) {
+    var p = readProfileForm();
+    var resultEl = document.getElementById("goalResult");
+
+    function clearResult() {
+      resultEl.style.display = "none";
+      state.calcPreviewProfile = null;
+      state.calcPreviewPlan = null;
     }
 
+    if (!p.sex || !p.age || !p.heightCm || !p.weightKg) {
+      clearResult();
+      showGoalTargetError(null);
+      if (explicit) {
+        showToast(!p.sex ? "Pick a sex so I can estimate your calories" : "Fill in age, height and weight first");
+      }
+      return;
+    }
+
+    if (p.goalType !== "maintain") {
+      if (p.targetWeightKg == null || p.timeframeDays == null || p.timeframeDays <= 0) {
+        clearResult();
+        showGoalTargetError(null);
+        if (explicit) showToast("Add a target weight and timeframe");
+        return;
+      }
+      var err = validateGoalTarget(p);
+      if (err) {
+        clearResult();
+        showGoalTargetError(err);
+        return;
+      }
+    }
+
+    showGoalTargetError(null);
+
     var plan = computeGoalPlan(p);
-    if (!plan) { showToast("Couldn't calculate — check your numbers"); return; }
+    if (!plan) {
+      clearResult();
+      if (explicit) showToast("Couldn't calculate — check your numbers");
+      return;
+    }
 
     state.calcPreviewProfile = p;
     state.calcPreviewPlan = plan;
 
-    var resultEl = document.getElementById("goalResult");
     resultEl.style.display = "block";
     document.getElementById("grBmr").textContent = plan.bmr + " cal";
     document.getElementById("grTdee").textContent = plan.tdee + " cal";
@@ -1141,6 +1218,7 @@
       btn.addEventListener("click", function () {
         state.profileSexSel = btn.getAttribute("data-sex");
         setSeg("sexToggle", "data-sex", state.profileSexSel);
+        updateCalculator(false);
       });
     });
     document.querySelectorAll("#goalTypeToggle .seg-btn").forEach(function (btn) {
@@ -1148,13 +1226,22 @@
         state.profileGoalSel = btn.getAttribute("data-goal");
         setSeg("goalTypeToggle", "data-goal", state.profileGoalSel);
         document.getElementById("goalTargetRow").style.display = state.profileGoalSel === "maintain" ? "none" : "flex";
+        showGoalTargetError(null);
+        updateCalculator(false);
       });
     });
-    document.getElementById("calcGoalBtn").addEventListener("click", previewCalculatedGoal);
+    document.getElementById("calcGoalBtn").addEventListener("click", function () { updateCalculator(true); });
     document.getElementById("applyCalcBtn").addEventListener("click", applyPreviewToGoals);
     document.querySelectorAll("#calcTabToggle .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { setCalcTab(btn.getAttribute("data-calctab")); });
     });
+
+    // live recalculation: any change to the profile/goal fields immediately
+    // re-runs the calculator so the result (or error) is never stale.
+    ["pAge", "pHeight", "pWeight", "pTargetWeight", "pTimeframe"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () { updateCalculator(false); });
+    });
+    document.getElementById("pActivity").addEventListener("change", function () { updateCalculator(false); });
 
     // more page: weekly weigh-in
     document.getElementById("wiLogBtn").addEventListener("click", function () {

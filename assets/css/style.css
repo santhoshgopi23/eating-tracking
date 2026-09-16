@@ -331,6 +331,7 @@ body{
 .gr-row.highlight span{color:var(--ink);font-weight:700;font-size:14.5px;}
 .gr-row.highlight b{color:var(--accent);font-size:18px;}
 .gr-note{font-size:12px;color:var(--gray);margin:10px 0 0;line-height:1.5;}
+.gr-note.error-note{color:var(--red);margin-top:8px;}
 
 /* ---- pick-saved-foods shortcut + suggestion dropdown ---- */
 .pick-saved-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:var(--accent-soft);
