@@ -627,6 +627,12 @@
 
     function clearResult() {
       resultEl.style.display = "none";
+      // wipe the stale numbers too, not just hide them, so nothing outdated
+      // lingers behind an invalid/incomplete state (e.g. for assistive tech)
+      document.getElementById("grBmr").textContent = "—";
+      document.getElementById("grTdee").textContent = "—";
+      document.getElementById("grGoal").textContent = "—";
+      document.getElementById("grNote").textContent = "";
       state.calcPreviewProfile = null;
       state.calcPreviewPlan = null;
     }
