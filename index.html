@@ -105,6 +105,7 @@ button{touch-action:manipulation;transition:transform .12s,background .2s}button
 .tiny{font-size:.8rem}.tiny h1{font-size:1.3rem}.tiny .nm{font-size:.82rem}.tiny .tag{font-size:.56rem;padding:2px 6px}.tiny .am{font-size:.76rem}.tiny .it{padding:9px 0}.tiny .card{padding:12px 14px;border-radius:16px;margin-bottom:10px}.tiny .gh b{font-size:.9rem}.tiny .mu,.tiny .empty{font-size:.74rem}.tiny .ln{font-size:.74rem}
 .addrow{display:flex;gap:8px;margin-bottom:12px}.addrow input{margin:0;flex:1}.addb{width:auto;margin:0;padding:0 22px}
 .cg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cs{background:var(--chip);border-radius:14px;padding:12px}.cv{font-size:1.3rem;font-weight:800}.cv small{font-size:.7rem;color:var(--mute);font-weight:500}
+.hc{padding:14px}.hl{font-size:.82rem;margin-top:8px;color:var(--mute)}.hl b{color:var(--ink);font-weight:600;margin-right:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -117,7 +118,7 @@ button{touch-action:manipulation;transition:transform .12s,background .2s}button
 (function(){
 var MEALS=['Breakfast','Lunch','Dinner','Snack'],HL=['Healthy','Moderate','Unhealthy'],DR=['Water','Tea','Coffee','Juice','Soft drink','Milk','Alcohol'];
 var MC={Breakfast:'a',Lunch:'b',Dinner:'g',Snack:'r'},MIC={Breakfast:'coffee',Lunch:'utensils',Dinner:'moon',Snack:'cookie'};
-var IC={list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+var IC={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
 utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
 cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
@@ -139,7 +140,7 @@ function p2(n){return(n<10?'0':'')+n;}function key(d){return d.getFullYear()+'-'
 function parse(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(k,o){return parse(k).toLocaleDateString('en-GB',o);}
-var today=key(new Date()),sel=today,tab='today',view='month',vy=new Date().getFullYear(),vm=new Date().getMonth(),shopN=7,sheet=null,ad={},note='',col={Drinks:true};
+var today=key(new Date()),sel=today,tab='today',view='month',vy=new Date().getFullYear(),vm=new Date().getMonth(),shopN=7,sheet=null,ad={},note='',col={};
 function W(k){return S.days[k]||(S.days[k]={m:{},d:[]});}function L(k,m){var d=W(k);return d.m[m]||(d.m[m]=[]);}
 function items(k){var d=S.days[k],o=[];if(d)MEALS.forEach(function(m){(d.m[m]||[]).forEach(function(i,x){o.push({m:m,x:x,i:i});});});return o;}
 function st(k){var it=items(k),dr=(S.days[k]||{d:[]}).d,r={n:it.length,pk:0,ek:0,h:[0,0,0],v:0,nv:0,w:0,ep:0,pp:0};
@@ -150,11 +151,13 @@ function sync(){var p=parse(sel);vy=p.getFullYear();vm=p.getMonth();}
 function theme(){document.documentElement.style.fontSize=(16*(S.fs||1))+'px';var d=S.theme?S.theme==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}
 function ttl(t,s){return'<div class="ttl"><h1>'+t+'</h1><div class="mu">'+s+'</div></div>';}
 function topBar(){return'<div class="top"><div class="ws"><i class="dot"></i>My meal plan</div><button class="ib" data-sheet="more" aria-label="Settings">'+ic('sliders',20)+'</button></div>';}
-function tg(i){return i.tag?'<span class="tag tx">'+esc(i.tag)+'</span>':'';}
+function tgs(i){return i.tags||(i.tag?[i.tag]:[]);}
+function tg(i){return tgs(i).map(function(t){return'<span class="tag tx">'+esc(t)+'</span>';}).join('');}
 function rowT(m,x,i){return'<label class="tr'+(i.done?' dn':'')+'"><input type="checkbox" class="ck" data-done="'+m+'|'+x+'" '+(i.done?'checked':'')+' aria-label="Mark '+esc(i.n)+' as eaten"><span class="nm">'+esc(i.n)+'</span>'+tg(i)+'</label>';}
 function rowP(m,x,i){return'<div class="it"><div class="im"><div class="nm">'+esc(i.n)+'</div><div class="tg"><span class="tag '+(i.t==='veg'?'tv':'tn')+'">'+(i.t==='veg'?'Veg':'Non-veg')+'</span><span class="tag h'+i.h+'">'+HL[i.h]+'</span>'+tg(i)+'</div></div><div class="am">'+(i.c?i.c+'<small> kcal</small>':'')+(i.p?'<small> · '+i.p+' g</small>':'')+'</div><button class="x" data-del="'+m+'|'+x+'" aria-label="Remove '+esc(i.n)+'">'+ic('x',16)+'</button></div>';}
 function todayV(){var s=st(today),has=S.gk>0,ov=has&&s.ek>S.gk*1.02,d=S.days[today],any=0,h='';
 MEALS.forEach(function(m){var a=(d&&d.m[m])||[];if(!a.length)return;any=1;h+='<div class="tm"><div class="lab">'+m+'</div>'+a.map(function(i,x){return rowT(m,x,i);}).join('')+'</div>';});
+var dr=(d&&d.d)||[];if(dr.length){any=1;h+='<div class="tm"><div class="lab">Drinks</div>'+dr.map(function(x){return'<div class="tr"><span class="nm">'+esc(x.n)+'</span><span class="mu">'+x.ml+' ml</span></div>';}).join('')+'</div>';}
 return'<div class="ttl"><h1>Today</h1><div class="mu">'+fmt(today,{weekday:'long',day:'numeric',month:'long'})+'</div></div>'
 +'<section class="card"><div class="two" style="margin:0"><div><div class="lab">Calories</div><div class="mid'+(ov?' neg':'')+'">'+s.ek+'<small>'+(has?' / '+S.gk+' kcal':' kcal')+'</small></div></div><div><div class="lab">Protein</div><div class="mid">'+s.ep+'<small> g</small></div></div></div>'+(has?'<div class="bar"><i class="'+(ov?'o':'')+'" style="width:'+Math.min(100,s.ek/S.gk*100)+'%"></i></div>':'')+'</section>'
 +(any?'<section class="card">'+h+'</section>':'<section class="card"><p class="empty">Nothing planned for today.</p><button class="cta" data-tab="plan">Plan your food</button></section>');}
@@ -189,9 +192,9 @@ function chp(g,v,l,on,x){return'<button class="chp '+(x||'')+(on?' on':'')+'" da
 function shh(t){return'<div class="sh-h"><h2>'+t+'</h2><button class="ib" data-close="1" aria-label="Close">'+ic('x',22)+'</button></div>';}
 function addS(){var f=ad.kind==='food';
 return shh('Add food')+'<div class="mu">'+fmt(sel,{weekday:'long',day:'numeric',month:'long'})+'</div><div class="seg" style="margin-top:12px"><button data-kind="food" class="'+(f?'on':'')+'">Food</button><button data-kind="drink" class="'+(!f?'on':'')+'">Drink</button></div>'
-+(f?'<div class="chips">'+MEALS.map(function(m){return chp('meal',m,m,ad.meal===m);}).join('')+'</div><input type="text" id="fn" placeholder="What will you eat?" maxlength="80" aria-label="Food name" autocomplete="off"><div id="sg" class="sg"></div><input type="number" id="fc" inputmode="numeric" min="0" placeholder="Calories (optional)" aria-label="Calories"><input type="number" id="fp" inputmode="decimal" min="0" placeholder="Protein in grams (optional)" aria-label="Protein in grams"><input type="text" id="ft" list="tl" maxlength="20" autocomplete="off" placeholder="Tag (optional), e.g. gym" aria-label="Tag"><datalist id="tl">'+tagOpts()+'</datalist><div class="chips">'+chp('t','veg','Veg',ad.t==='veg')+chp('t','non','Non-veg',ad.t==='non',"nv")+'</div><div class="chips">'+HL.map(function(l,i){return chp('h',i,l,ad.h===i,'q'+i);}).join('')+'</div><button class="pri" data-save="food">Save</button>'
++(f?'<div class="chips">'+MEALS.map(function(m){return chp('meal',m,m,ad.meal===m);}).join('')+'</div><input type="text" id="fn" placeholder="What will you eat?" maxlength="80" aria-label="Food name" autocomplete="off"><div id="sg" class="sg"></div><input type="number" id="fc" inputmode="numeric" min="0" placeholder="Calories (optional)" aria-label="Calories"><input type="number" id="fp" inputmode="decimal" min="0" placeholder="Protein in grams (optional)" aria-label="Protein in grams"><div class="chips" id="tgc" style="margin:0 0 6px">'+tagChips()+'</div><input type="text" id="ft" list="tl" maxlength="20" autocomplete="off" placeholder="Tags (optional): type a word, press space" aria-label="Tags"><datalist id="tl">'+tagOpts()+'</datalist><div class="chips">'+chp('t','veg','Veg',ad.t==='veg')+chp('t','non','Non-veg',ad.t==='non',"nv")+'</div><div class="chips">'+HL.map(function(l,i){return chp('h',i,l,ad.h===i,'q'+i);}).join('')+'</div><button class="pri" data-save="food">Save</button>'
 :'<div class="chips">'+DR.map(function(n){return chp('dr',n,n,ad.dr===n);}).join('')+'</div><input type="number" id="dm" inputmode="numeric" min="0" value="250" aria-label="Amount in ml" placeholder="Amount (ml)"><input type="number" id="dc" inputmode="numeric" min="0" placeholder="Calories (optional)" aria-label="Calories"><button class="pri" data-save="drink">Save</button>');}
-function moreS(){return shh('Settings')+'<div class="mg"><button data-sheet="targets"><span class="ti g">'+ic('sliders',22)+'</span>Targets</button><button data-sheet="calc"><span class="ti b">'+ic('calc',22)+'</span>Calculator</button><button data-sheet="copy"><span class="ti a">'+ic('copy',22)+'</span>Copy day</button></div><div class="mrow"><button data-act="theme">'+ic('moon',22)+'Dark mode</button></div><div class="lab" style="margin:14px 0 8px">Text size</div><div class="seg">'+[[.9,'Small'],[1,'Default'],[1.15,'Large'],[1.3,'Huge']].map(function(z){return'<button data-fs="'+z[0]+'" class="'+((S.fs||1)===z[0]?'on':'')+'">'+z[1]+'</button>';}).join('')+'</div>';}
+function moreS(){return shh('Settings')+'<div class="mg"><button data-sheet="targets"><span class="ti g">'+ic('sliders',22)+'</span>Targets</button><button data-sheet="calc"><span class="ti b">'+ic('calc',22)+'</span>Calculator</button><button data-sheet="copy"><span class="ti a">'+ic('copy',22)+'</span>Copy day</button></div><div class="mrow"><button data-sheet="hist">'+ic('clock',22)+'History</button><button data-act="theme">'+ic('moon',22)+'Dark mode</button></div><div class="lab" style="margin:14px 0 8px">Text size</div><div class="seg">'+[[.9,'Small'],[1,'Default'],[1.15,'Large'],[1.3,'Huge']].map(function(z){return'<button data-fs="'+z[0]+'" class="'+((S.fs||1)===z[0]?'on':'')+'">'+z[1]+'</button>';}).join('')+'</div>';}
 function targS(){return shh('Targets')+'<p class="mu">Set your own numbers. Nothing is filled in for you.</p><div class="fld"><label>Calories (kcal a day)<input type="number" inputmode="numeric" min="0" step="50" data-goal="gk" placeholder="Not set" value="'+(S.gk||'')+'"></label><label>Water (ml a day)<input type="number" inputmode="numeric" min="0" step="250" data-goal="gw" placeholder="Not set" value="'+(S.gw||'')+'"></label></div>';}
 function pfi(l,k){return'<label>'+l+'<input type="number" inputmode="decimal" min="0" step="any" data-pf="'+k+'" value="'+esc(S.pf[k]||'')+'"></label>';}
 function pfs(l,k,o){return'<label>'+l+'<select data-pf="'+k+'">'+o.map(function(x){return'<option value="'+x[0]+'"'+(String(S.pf[k]||'')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label>';}
@@ -216,23 +219,23 @@ function calcS(){return shh('Calorie calculator')+'<p class="mu">Estimate your d
 +pfi('Goal weight (kg)','target')+pfd('Target date','tdate')+'</div><div class="card" id="calcOut" style="margin:0">'+calcHTML()+'</div><p class="mu">Uses the Mifflin-St Jeor formula and about 7,700 kcal per kg.</p>';}
 function copyS(){return shh('Copy day')+'<p class="mu">Adds everything planned on '+fmt(sel,{day:'numeric',month:'short',year:'numeric'})+' to another date. Handy for repeating a routine.</p><input type="date" id="copyTo" aria-label="Copy to date"><button class="pri" data-copy="1">Copy plan to this date</button>'+(note?'<div class="ok">'+esc(note)+'</div>':'');}
 function renderSheet(){var o=document.getElementById('ov');if(!sheet){o.className='ov';o.innerHTML='';return;}o.className='ov show';
-o.innerHTML='<div class="sheet">'+({add:addS,more:moreS,targets:targS,calc:calcS,copy:copyS})[sheet]()+'</div>';}
+o.innerHTML='<div class="sheet">'+({add:addS,more:moreS,targets:targS,calc:calcS,copy:copyS,hist:histS})[sheet]()+'</div>';}
 var NAV=[['today','Today','utensils'],['plan','Plan','list'],['cal','Calendar','cal'],['ana','Analyse','chart'],['shop','Shop','cart']];
 document.getElementById('nav').innerHTML='<div>'+NAV.map(function(n){return'<button '+(n[0]==='more'?'data-sheet="more"':'data-tab="'+n[0]+'"')+'>'+ic(n[2],24)+n[1]+'</button>';}).join('')+'</div>';
 
 function renderApp(){theme();document.getElementById('app').innerHTML=topBar()+({today:todayV,plan:planV,cal:calV,ana:anaV,shop:shopV})[tab]();
 document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
 }
-var SEL='[data-tab],[data-add],[data-close],[data-kind],[data-g],[data-save],[data-sheet],[data-act],[data-step],[data-today],[data-date],[data-nav],[data-view],[data-goto],[data-col],[data-del],[data-ddel],[data-water],[data-shopn],[data-clearbuy],[data-usecal],[data-copy],[data-undo],[data-recent],[data-fs],[data-ap],[data-sg],[data-shopadd],[data-shopfrom],[data-sdel]';
+var SEL='[data-tab],[data-add],[data-close],[data-kind],[data-g],[data-save],[data-sheet],[data-act],[data-step],[data-today],[data-date],[data-nav],[data-view],[data-goto],[data-col],[data-del],[data-ddel],[data-water],[data-shopn],[data-clearbuy],[data-usecal],[data-copy],[data-undo],[data-recent],[data-fs],[data-ap],[data-sg],[data-shopadd],[data-shopfrom],[data-sdel],[data-tgx],[data-hmore]';
 document.addEventListener('click',function(e){var o=e.target;if(o.id==='ov'){sheet=null;renderSheet();return;}
 var t=o.closest(SEL);if(!t)return;var D=t.dataset,a;buzz(6);
 if(D.tab){tab=D.tab;sheet=null;renderSheet();renderApp();window.scrollTo(0,0);var ap=document.getElementById('app');ap.classList.add('ent');setTimeout(function(){ap.classList.remove('ent');},600);}
-else if(D.add!==undefined){var hr=new Date().getHours(),dk=D.add==='Drinks';ad={kind:dk?'drink':'food',meal:(D.add&&!dk)?D.add:(hr<11?'Breakfast':hr<16?'Lunch':hr<19?'Snack':'Dinner'),t:'veg',h:0,dr:'Water'};sheet='add';renderSheet();}
+else if(D.add!==undefined){var hr=new Date().getHours(),dk=D.add==='Drinks';ad={kind:dk?'drink':'food',meal:(D.add&&!dk)?D.add:(hr<11?'Breakfast':hr<16?'Lunch':hr<19?'Snack':'Dinner'),t:'veg',h:0,dr:'Water',tags:[]};sheet='add';renderSheet();}
 else if(D.close!==undefined){sheet=null;renderSheet();}
 else if(D.kind){ad.kind=D.kind;renderSheet();}
 else if(D.g){ad[D.g]=D.g==='h'?Number(D.v):D.v;document.querySelectorAll('[data-g="'+D.g+'"]').forEach(function(b){b.classList.toggle('on',b===t);});}
 else if(D.save==='food'){var n=document.getElementById('fn').value.trim();if(!n){document.getElementById('fn').focus();return;}
-L(sel,ad.meal).push({n:n,c:Math.max(0,Number(document.getElementById('fc').value)||0),t:ad.t,h:ad.h,p:Math.max(0,Number(document.getElementById('fp').value)||0),done:false,tag:document.getElementById('ft').value.trim().slice(0,20)});remember(L(sel,ad.meal)[L(sel,ad.meal).length-1]);save();sheet=null;renderSheet();renderApp();buzz(14);toast('Added '+n+' to '+ad.meal);}
+L(sel,ad.meal).push({n:n,c:Math.max(0,Number(document.getElementById('fc').value)||0),t:ad.t,h:ad.h,p:Math.max(0,Number(document.getElementById('fp').value)||0),done:false,tags:(commitTags(document.getElementById('ft')),ad.tags.slice())});remember(L(sel,ad.meal)[L(sel,ad.meal).length-1]);save();sheet=null;renderSheet();renderApp();buzz(14);toast('Added '+n+' to '+ad.meal);}
 else if(D.save==='drink'){W(sel).d.push({n:ad.dr,ml:Math.max(0,Number(document.getElementById('dm').value)||0),c:Math.max(0,Number(document.getElementById('dc').value)||0)});save();sheet=null;renderSheet();renderApp();}
 else if(D.sheet){sheet=D.sheet;note='';renderSheet();}
 else if(D.act==='theme'){S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();renderApp();}
@@ -243,8 +246,10 @@ else if(D.nav){var n2=Number(D.nav);if(view==='year')vy+=n2;else{var x=new Date(
 else if(D.view){view=D.view;renderApp();}
 else if(D.goto){vm=Number(D.goto);view='month';renderApp();}
 else if(D.col){col[D.col]=!col[D.col];renderApp();}
+else if(D.tgx!==undefined){ad.tags.splice(Number(D.tgx),1);document.getElementById('tgc').innerHTML=tagChips();}
+else if(D.hmore!==undefined){HN+=30;renderSheet();}
 else if(D.ap!==undefined){anP=Number(D.ap);renderApp();}
-else if(D.sg!==undefined){var sf=SG[Number(D.sg)];if(sf){ad.t=sf.t;ad.h=sf.h;document.getElementById('fn').value=sf.n;document.getElementById('fc').value=sf.c||'';document.getElementById('fp').value=sf.p||'';document.getElementById('ft').value=sf.g||'';document.querySelectorAll('[data-g="t"]').forEach(function(b){b.classList.toggle('on',b.dataset.v===sf.t);});document.querySelectorAll('[data-g="h"]').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===sf.h);});document.getElementById('sg').innerHTML='';}}
+else if(D.sg!==undefined){var sf=SG[Number(D.sg)];if(sf){ad.t=sf.t;ad.h=sf.h;document.getElementById('fn').value=sf.n;document.getElementById('fc').value=sf.c||'';document.getElementById('fp').value=sf.p||'';ad.tags=[].concat(sf.g||[]);document.getElementById('tgc').innerHTML=tagChips();document.querySelectorAll('[data-g="t"]').forEach(function(b){b.classList.toggle('on',b.dataset.v===sf.t);});document.querySelectorAll('[data-g="h"]').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v)===sf.h);});document.getElementById('sg').innerHTML='';}}
 else if(D.fs){S.fs=Number(D.fs);save();renderApp();renderSheet();}
 else if(D.undo!==undefined){if(UF){UF();UF=null;}hideToast();}
 else if(D.recent!==undefined){var rc=RC[Number(D.recent)];if(rc){ad.t=rc.t;ad.h=rc.h;renderSheet();document.getElementById('fn').value=rc.n;document.getElementById('fc').value=rc.c||'';document.getElementById('fp').value=rc.p||'';}}
@@ -258,7 +263,7 @@ else if(D.shopfrom!==undefined){var pd=parse(today),ad2=0;for(var q=0;q<7;q++){i
 else if(D.sdel!==undefined){(S.shop||[]).splice(Number(D.sdel),1);save();renderApp();}
 else if(D.usecal){S.gk=Number(D.usecal);save();sheet=null;renderSheet();renderApp();}
 else if(D.copy){var to=document.getElementById('copyTo').value;if(!to||to===sel){note='Pick a different date first.';renderSheet();return;}
-var src=W(sel),dst=W(to);MEALS.forEach(function(m){(src.m[m]||[]).forEach(function(i){L(to,m).push({n:i.n,c:i.c,p:i.p||0,t:i.t,h:i.h,tag:i.tag||'',done:false});});});
+var src=W(sel),dst=W(to);MEALS.forEach(function(m){(src.m[m]||[]).forEach(function(i){L(to,m).push({n:i.n,c:i.c,p:i.p||0,t:i.t,h:i.h,tags:tgs(i).slice(),done:false});});});
 src.d.forEach(function(d){dst.d.push({n:d.n,ml:d.ml,c:d.c});});save();note='Copied to '+fmt(to,{day:'numeric',month:'short',year:'numeric'});renderSheet();renderApp();}});
 document.addEventListener('change',function(e){var t=e.target,D=t.dataset;
 if(D.done){var a=D.done.split('|');L(today,a[0])[Number(a[1])].done=t.checked;save();renderApp();if(t.checked){buzz(12);var s2=st(today);toast(S.gk>0&&s2.ek>=S.gk*.98&&s2.ek<=S.gk*1.02?'Daily target hit. Great job!':'Logged. Keep it up!');}}
@@ -277,7 +282,7 @@ function streakHTML(){if(sel!==today)return'';var n=streak();return n>0?'<div cl
 function ring(has,pc,ov){if(!has)return'';var c=188.5;return'<svg class="rg" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--chip)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="'+(ov?'var(--r)':'var(--g)')+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-pc/100)).toFixed(1)+'" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">'+Math.round(pc)+'%</text></svg>';}
 function recHTML(){var o=[],seen={},ks=Object.keys(S.days).sort().reverse();for(var a=0;a<ks.length&&o.length<8;a++){items(ks[a]).forEach(function(x){var n=x.i.n.toLowerCase();if(!seen[n]&&o.length<8){seen[n]=1;o.push(x.i);}});}RC=o;return o.length?'<div class="lab">Recent</div><div class="chips">'+o.map(function(i,x){return'<button class="chp" data-recent="'+x+'">'+esc(i.n)+'</button>';}).join('')+'</div>':'';}
 var anP=30,SG=[];
-function remember(i){if(!S.lib)S.lib={};var n=i.n.trim(),id=n.toLowerCase(),f=S.lib[id]||(S.lib[id]={n:n,k:0});f.n=n;f.c=i.c||0;f.p=i.p||0;f.t=i.t;f.h=i.h;f.g=i.tag||'';f.k++;}
+function remember(i){if(!S.lib)S.lib={};var n=i.n.trim(),id=n.toLowerCase(),f=S.lib[id]||(S.lib[id]={n:n,k:0});f.n=n;f.c=i.c||0;f.p=i.p||0;f.t=i.t;f.h=i.h;f.g=tgs(i);f.k++;}
 if(!S.lib){S.lib={};Object.keys(S.days).sort().forEach(function(k){items(k).forEach(function(o){remember(o.i);});});save();}
 function sugg(q){q=q.trim().toLowerCase();if(q.length<2)return[];var a=Object.keys(S.lib).map(function(k){return S.lib[k];}).filter(function(f){return f.n.toLowerCase().indexOf(q)>-1;});
 a.sort(function(x,y){var xs=x.n.toLowerCase().indexOf(q)===0?0:1,ys=y.n.toLowerCase().indexOf(q)===0?0:1;return xs-ys||y.k-x.k;});return a.slice(0,5);}
@@ -288,7 +293,7 @@ function asec(t,b){return'<section class="card"><div class="lab" style="margin-b
 function bl(a,k,fn){var mx=Math.max.apply(null,a.map(function(f){return f[k];}))||1;return a.map(function(f){return brow(esc(f.n),fn(f),f[k]/mx*100);}).join('');}
 function anaV(){var P=anP,e=parse(today),from=P?key(new Date(e.getFullYear(),e.getMonth(),e.getDate()-P+1)):'',T={c:0,p:0,n:0,vn:0,nn:0,vk:0,nk:0,h:[0,0,0],hk:[0,0,0],m:{Breakfast:0,Lunch:0,Dinner:0,Snack:0}},F={},G={},days=0,hd=ttl('Analyse','Your eating habits'),
 sg='<div class="seg">'+[[7,'7 days'],[30,'30 days'],[0,'All time']].map(function(z){return'<button data-ap="'+z[0]+'" class="'+(P===z[0]?'on':'')+'">'+z[1]+'</button>';}).join('')+'</div>';
-Object.keys(S.days).forEach(function(k){if(k>today||k<from)return;var dd=S.days[k],it=items(k).filter(function(o){return o.i.done;});if(it.length)days++;it.forEach(function(o){var i=o.i,c=i.c||0,pr=i.p||0,nm=i.n.trim().toLowerCase();T.c+=c;T.p+=pr;T.n++;T.m[o.m]+=c;if(i.t==='veg'){T.vn++;T.vk+=c;}else{T.nn++;T.nk+=c;}T.h[i.h]++;T.hk[i.h]+=c;var f=F[nm]||(F[nm]={n:i.n.trim(),c:0,p:0,k:0});f.c+=c;f.p+=pr;f.k++;if(i.tag){var g=G[i.tag]||(G[i.tag]={n:i.tag,c:0,k:0});g.c+=c;g.k++;}});});
+Object.keys(S.days).forEach(function(k){if(k>today||k<from)return;var dd=S.days[k],it=items(k).filter(function(o){return o.i.done;});if(it.length)days++;it.forEach(function(o){var i=o.i,c=i.c||0,pr=i.p||0,nm=i.n.trim().toLowerCase();T.c+=c;T.p+=pr;T.n++;T.m[o.m]+=c;if(i.t==='veg'){T.vn++;T.vk+=c;}else{T.nn++;T.nk+=c;}T.h[i.h]++;T.hk[i.h]+=c;var f=F[nm]||(F[nm]={n:i.n.trim(),c:0,p:0,k:0});f.c+=c;f.p+=pr;f.k++;tgs(i).forEach(function(t){var g=G[t]||(G[t]={n:t,c:0,k:0});g.c+=c;g.k++;});});});
 if(!T.n)return hd+sg+'<section class="card"><p class="empty">Tick foods as eaten on the Today page and your habits appear here.</p><button class="cta" data-tab="today">Go to Today</button></section>';
 var A=Object.keys(F).map(function(k){return F[k];}),byC=A.slice().sort(function(a,b){return b.c-a.c;}).filter(function(f){return f.c>0;}).slice(0,5),byK=A.slice().sort(function(a,b){return b.k-a.k||b.c-a.c;}).slice(0,5),byP=A.slice().sort(function(a,b){return b.p-a.p;}).filter(function(f){return f.p>0;}).slice(0,5),
 vp=pc(T.vn,T.n),vk=pc(T.vk,T.c),ins=[],o='';
@@ -307,9 +312,26 @@ o+=asec('Eaten most often',bl(byK,'k',function(f){return f.k+' times';}));
 if(byP.length)o+=asec('Top protein sources',bl(byP,'p',function(f){return f.p+' g · '+f.k+'×';}));
 if(Object.keys(G).length)o+=asec('By tag',bl(Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return b.c-a.c;}).slice(0,6),'c',function(f){return f.c+' kcal · '+f.k+'×';}));
 return o+'<p class="mu" style="text-align:center">Based on foods you ticked as eaten.</p>';}
-function tagOpts(){var o={};Object.keys(S.lib||{}).forEach(function(k){if(S.lib[k].g)o[S.lib[k].g]=1;});return Object.keys(o).map(function(t){return'<option value="'+esc(t)+'">';}).join('');}
+function tagOpts(){var o={};Object.keys(S.lib||{}).forEach(function(k){[].concat(S.lib[k].g||[]).forEach(function(t){if(t)o[t]=1;});});return Object.keys(o).map(function(t){return'<option value="'+esc(t)+'">';}).join('');}
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='si'){var b=document.querySelector('[data-shopadd]');if(b)b.click();}});
 document.addEventListener('visibilitychange',function(){var n=key(new Date());if(!document.hidden&&n!==today){if(sel===today)sel=n;today=n;sync();renderApp();}});
+var HN=30,armed=0,AT=0;
+function tagChips(){return(ad.tags||[]).map(function(t,i){return'<button class="chp on" data-tgx="'+i+'" aria-label="Remove tag '+esc(t)+'">'+esc(t)+' ×</button>';}).join('');}
+function commitTags(inp){if(!inp)return;ad.tags=ad.tags||[];inp.value.split(/[\s,]+/).filter(Boolean).forEach(function(t){t=t.slice(0,20);if(ad.tags.length<6&&!ad.tags.some(function(x){return x.toLowerCase()===t.toLowerCase();}))ad.tags.push(t);});inp.value='';var c=document.getElementById('tgc');if(c)c.innerHTML=tagChips();}
+document.addEventListener('input',function(e){if(e.target.id==='ft'&&/[\s,]$/.test(e.target.value))commitTags(e.target);});
+document.addEventListener('change',function(e){if(e.target.id==='ft')commitTags(e.target);});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='ft'){e.preventDefault();commitTags(e.target);}});
+function histS(){var ks=Object.keys(S.days).filter(function(k){var d=S.days[k];return k<=today&&(items(k).some(function(o){return o.i.done;})||d.d.length);}).sort().reverse(),h=shh('History')+'<p class="mu">What you ate on past days.</p>';
+if(!ks.length)return h+'<p class="empty">Nothing yet. Tick foods on the Today page and they appear here.</p>';
+ks.slice(0,HN).forEach(function(k){var s=st(k),d=S.days[k],b='';MEALS.forEach(function(m){var a=(d.m[m]||[]).filter(function(i){return i.done;});if(a.length)b+='<div class="hl"><b>'+m+'</b> '+a.map(function(i){return esc(i.n)+(i.c?' ('+i.c+')':'');}).join(', ')+'</div>';});
+if(d.d.length)b+='<div class="hl"><b>Drinks</b> '+d.d.map(function(x){return esc(x.n)+' '+x.ml+' ml';}).join(', ')+'</div>';
+h+='<section class="card hc"><div class="row"><b>'+(k===today?'Today':fmt(k,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</b><span class="mu">'+s.ek+' kcal · '+s.ep+' g protein</span></div>'+b+'</section>';});
+return h+(ks.length>HN?'<button class="pb" style="width:100%" data-hmore="1">Show more</button>':'');}
+try{history.replaceState({b:1},'');history.pushState({a:1},'');}catch(e){}
+window.addEventListener('popstate',function(){
+if(sheet){sheet=null;renderSheet();try{history.pushState({a:1},'');}catch(e){}return;}
+if(armed){armed=0;clearTimeout(AT);history.back();return;}
+armed=1;toast('Press back again to exit');AT=setTimeout(function(){armed=0;},2000);try{history.pushState({a:1},'');}catch(e){}});
 document.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
 document.addEventListener('touchend',function(e){if(tab!=='plan'||sheet)return;var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<40){var p=parse(sel);sel=key(new Date(p.getFullYear(),p.getMonth(),p.getDate()+(dx<0?1:-1)));sync();renderApp();buzz(8);}},{passive:true});
 renderApp();
