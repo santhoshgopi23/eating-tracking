@@ -1,511 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Eatings — Your Food Log</title>
-<meta name="description" content="Eatings is a private food tracker. Log what you eat, watch your daily calories and macros — all data stays on your device.">
-<meta name="theme-color" content="#D9713C">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meal Planner &amp; Tracker</title>
+<meta name="claude:search" content="A year-round meal planner and food tracker. Pick any date in a month or year calendar, plan breakfast, lunch, dinner and snacks, mark each food as veg or non-veg and healthy, moderate or unhealthy, add calories, and log water and other drinks. It shows daily totals, a colour-coded calendar and a weekly shopping list. Similar to a food diary or nutrition log.">
+<meta name="theme-color" content="#2e7d50">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meal Planner">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f5ee;--card:#fff;--ink:#1c2a22;--mute:#69786f;--line:#e2e8dd;--acc:#2e7d50;--aci:#fff;--warm:#f08a2c;--wi:#fff;--h0:#3d9a60;--h1:#e8b13a;--h2:#d9503f;--chip:#edf2e8;--t1:#2e7d50;--t2:#1d5a38;--sh:0 1px 2px rgba(25,50,35,.06),0 8px 22px rgba(25,50,35,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--ink:#e8f1ea;--mute:#98ab9f;--line:#27372d;--acc:#5dbb82;--aci:#07170e;--warm:#f4a259;--wi:#2a1500;--h0:#58c183;--h1:#efbb4a;--h2:#ef7a6a;--chip:#213128;--t1:#1f5a3a;--t2:#143d28;--sh:none}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--ink:#e8f1ea;--mute:#98ab9f;--line:#27372d;--acc:#5dbb82;--aci:#07170e;--warm:#f4a259;--wi:#2a1500;--h0:#58c183;--h1:#efbb4a;--h2:#ef7a6a;--chip:#213128;--t1:#1f5a3a;--t2:#143d28;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--t1),var(--t2));color:#fff;padding:16px max(16px,calc((100% - 1080px)/2)) 20px}
+header b{font-size:1.3rem;display:block}header small{opacity:.85}
+main{max-width:1080px;margin:0 auto;padding:16px}
+.layout{display:grid;gap:16px;grid-template-columns:330px 1fr;align-items:start}
+.layout.wide{grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.02rem;margin:0;display:flex;align-items:center}
+.mi{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--chip);margin-right:10px;font-size:1.15rem}
+.muted{color:var(--mute);font-size:.86rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:12px;padding:6px 14px;cursor:pointer}
+.btn{border:0;background:var(--acc);color:var(--aci);font:inherit;font-weight:600;border-radius:12px;padding:9px 16px;cursor:pointer}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:8px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.wk span{font-size:.72rem;color:var(--mute);text-align:center}
+.c{aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:var(--chip);color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer;padding:0}
+.c small{display:block;font-size:.6rem;line-height:1.1;font-weight:400;opacity:.85}.c small.pl2{font-style:italic;opacity:.6}
+.c.g1{background:color-mix(in srgb,var(--h0) 22%,var(--card))}.c.g2{background:color-mix(in srgb,var(--h0) 34%,var(--card))}.c.g3{background:color-mix(in srgb,var(--h0) 46%,var(--card))}.c.g4{background:color-mix(in srgb,var(--h0) 58%,var(--card))}.c.ro{background:color-mix(in srgb,var(--h2) 55%,var(--card))}
+.c.today{border-color:var(--ink);font-weight:700}.c.sel{outline:2px solid var(--warm);outline-offset:1px}
+.yr{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mini .c{border-radius:3px;font-size:0;min-width:0}.mini .wk{gap:2px}
+.mt{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--mute)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats .card{margin:0}.stats .wide2{grid-column:1/-1}
+.big{font-size:1.4rem;font-weight:700;line-height:1.2}
+.ringrow{display:flex;align-items:center;gap:18px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--rc,var(--acc)) calc(var(--p,0)*1%),var(--chip) 0);display:grid;place-content:center;text-align:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring b,.ring small{position:relative}.ring b{font-size:1.3rem;line-height:1}.ring small{font-size:.7rem;color:var(--mute)}
+.bar{display:flex;height:10px;background:var(--chip);border-radius:6px;overflow:hidden;margin:10px 0 6px;gap:2px}
+.bar i{display:block;height:100%;background:var(--acc)}.bar i.o{background:var(--h2)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+li:first-child{border-top:0}
+.n{flex:1;min-width:120px;overflow-wrap:anywhere}
+li.done .n{text-decoration:line-through;color:var(--mute)}
+li input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.chip{font-size:.72rem;border-radius:20px;padding:1px 9px;border:1px solid var(--line);white-space:nowrap}
+.tv{color:var(--h0);border-color:var(--h0)}.tn{color:var(--h2);border-color:var(--h2)}
+.k0{background:var(--h0);color:#fff;border-color:var(--h0)}.k1{background:var(--h1);color:#222;border-color:var(--h1)}.k2{background:var(--h2);color:#fff;border-color:var(--h2)}
+.kc{color:var(--mute);font-size:.84rem;white-space:nowrap}
+.x{border:0;background:none;color:var(--mute);font-size:1.3rem;cursor:pointer;padding:0 6px}.x:hover{color:var(--h2)}
+.plus{width:44px;height:44px;border-radius:50%;border:0;background:var(--warm);color:var(--wi);font-size:1.8rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;box-shadow:0 3px 10px color-mix(in srgb,var(--warm) 45%,transparent)}
+.add{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.add[data-meal],.add[data-drink]{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px}
+input[type=text],input[type=number],input[type=date],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.add[data-meal] input,.add[data-meal] select,.add[data-drink] input,.add[data-drink] select{background:var(--card)}
+.add input[type=text]{flex:1 1 150px}.add input[type=number]{width:84px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:.84rem;cursor:pointer;padding:0}
+.ok{color:var(--h0);font-size:.86rem}
+.fld{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fld label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--mute)}.fld input,.fld select{width:100%}
+.warn{color:var(--h2);font-size:.86rem}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.sd{aspect-ratio:auto;min-height:56px;font-weight:600;font-size:1rem}.sd small{display:block;font-size:.68rem;font-weight:400;color:var(--mute)}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:.74rem;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.tabs button span{font-size:1.25rem;line-height:1;padding:4px 18px;border-radius:14px}
+.tabs button.on{color:var(--acc);font-weight:700}.tabs button.on span{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+@media(max-width:860px){
+.layout{grid-template-columns:1fr}.yr{grid-template-columns:repeat(2,1fr)}
+body{padding-bottom:84px}main{padding:12px}.tabs{display:flex}
+#lay[data-tab=day] #cal,#lay[data-tab=list] #cal,#lay[data-tab=set] #cal,#lay[data-tab=cal] #day{display:none}
+#lay[data-tab=day] .mo,#lay[data-tab=day] .st,#lay[data-tab=list] .pl,#lay[data-tab=list] .st,#lay[data-tab=set] .pl,#lay[data-tab=set] .mo,#lay[data-tab=set] .hd{display:none}
+input[type=text],input[type=number],input[type=date],select{font-size:16px;min-height:46px}
+.btn,.ghost{min-height:46px}
+.add input[data-f=n]{flex:1 1 100%}.add select,.add input[type=number]{flex:1 1 0;width:auto}.add .btn{flex:1 1 100%}
+.x{font-size:1.8rem;padding:2px 12px}li input[type=checkbox]{width:26px;height:26px}
+.stats{gap:10px}.stats .card{padding:14px}.big{font-size:1.2rem}
+.link{padding:10px 4px}h1{font-size:1.15rem}
+}
+</style>
 </head>
 <body>
+<header><b>🥗 Meal Planner</b><small>Plan what you eat. Track how you did.</small></header>
+<main><div class="layout" id="lay" data-tab="day"><aside class="card" id="cal"></aside><section id="day"></section></div></main>
+<div class="tabs"><button data-tab="day"><span>🍽️</span>Plan</button><button data-tab="cal"><span>📅</span>Calendar</button><button data-tab="list"><span>🛒</span>Shop</button><button data-tab="set"><span>⚙️</span>Settings</button></div>
 
-<div class="statusbar"><span>Eatings</span><span>●●●</span></div>
-<div class="toprow">
-  <div class="toprow-left"><span class="dot"></span> Eatings</div>
-</div>
+<script>
+(function(){
+var MEALS=['Breakfast','Lunch','Dinner','Snack'],MI={Breakfast:'🍳',Lunch:'🥗',Dinner:'🍲',Snack:'🍎'},HL=['Healthy','Moderate','Unhealthy'],DR=['Water','Tea','Coffee','Juice','Soft drink','Milk','Alcohol'];
+var KEY='mealtracker-v2',S={gk:0,gw:0,days:{},bought:{},pf:{}};
+try{var r=localStorage.getItem(KEY);if(r){var q=JSON.parse(r);if(q&&typeof q==='object')S=Object.assign(S,q);}}catch(e){}
+if(!S.mig){if(S.gk===2000)S.gk=0;if(S.gw===2500)S.gw=0;S.mig=1;}if(!S.pf)S.pf={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function p2(n){return(n<10?'0':'')+n;}
+function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function parse(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(k,o){return parse(k).toLocaleDateString('en-GB',o);}
+var today=key(new Date()),sel=today,view='month',tab='day',open=null,vy=new Date().getFullYear(),vm=new Date().getMonth(),note='';
+function W(k){var d=S.days[k]||(S.days[k]={m:{},d:[]});return d;}
+function L(k,m){var d=W(k);return d.m[m]||(d.m[m]=[]);}
+function items(k){var d=S.days[k],o=[];if(d)MEALS.forEach(function(m){(d.m[m]||[]).forEach(function(i){o.push(i);});});return o;}
+function sc(k){var e=st(k).ek;if(!e||!(S.gk>0))return'';var r=e/S.gk;return r>1.02?'ro':r>=0.98?'g1':r>=0.85?'g2':r>=0.7?'g3':'g4';}
+function st(k){var it=items(k),dr=(S.days[k]||{d:[]}).d,r={n:it.length,pk:0,ek:0,h:[0,0,0],v:0,nv:0,w:0};
+it.forEach(function(i){r.pk+=i.c;if(i.done)r.ek+=i.c;r.h[i.h]++;if(i.t==='veg')r.v++;else r.nv++;});
+dr.forEach(function(x){r.pk+=x.c;r.ek+=x.c;if(x.n==='Water')r.w+=x.ml;});return r;}
+function opts(a,v){return a.map(function(x,i){return'<option value="'+i+'"'+(i===v?' selected':'')+'>'+x+'</option>';}).join('');}
 
-<div class="wrap">
+function grid(y,m,mini){var off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),h='<div class="wk">';
+if(!mini)h+='<span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>';
+for(var i=0;i<off;i++)h+='<i></i>';
+for(var d=1;d<=n;d++){var k=key(new Date(y,m,d)),sx=mini?null:st(k),v=sx?(sx.ek||sx.pk):0;h+='<button class="c '+sc(k)+(k===sel?' sel':'')+(k===today?' today':'')+'" data-date="'+k+'" aria-label="'+fmt(k,{day:'numeric',month:'long',year:'numeric'})+'">'+d+(v?'<small'+(sx.ek?'':' class="pl2"')+'>'+v+'</small>':'')+'</button>';}
+return h+'</div>';}
 
-  <!-- BOOT SKELETON -->
-  <div class="boot-skeleton" id="bootSkeleton" aria-hidden="true">
-    <div class="skel-headrow">
-      <div class="skel skel-title"></div>
-      <div class="skel skel-sub"></div>
-    </div>
-    <div class="skel-summary">
-      <div class="skel skel-ring"></div>
-      <div class="skel-stats">
-        <div class="skel skel-line w60"></div>
-        <div class="skel skel-line w40"></div>
-        <div class="skel skel-line w40"></div>
-      </div>
-    </div>
-    <div class="skel-list">
-      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w70"></div><div class="skel skel-line w50"></div></div></div>
-      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w60"></div><div class="skel skel-line w40"></div></div></div>
-      <div class="skel-row"><div class="skel skel-icon"></div><div class="skel-row-main"><div class="skel skel-line w80"></div><div class="skel skel-line w45"></div></div></div>
-    </div>
-  </div>
+function renderCal(){
+document.querySelectorAll('nav button').forEach(function(b){b.className=b.dataset.view===view?'on':'';});
+document.getElementById('lay').className='layout'+(view==='year'?' wide':'');
+var h='<div class="seg"><button data-view="month" class="'+(view==='month'?'on':'')+'">Month</button><button data-view="year" class="'+(view==='year'?'on':'')+'">Year</button></div><div class="row"><button class="ghost" data-nav="-1" aria-label="Previous">‹</button><h2>'+(view==='year'?vy:new Date(vy,vm,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</h2><button class="ghost" data-nav="1" aria-label="Next">›</button></div>';
+if(view==='year'){h+='<div class="yr" style="margin-top:12px">';for(var m=0;m<12;m++)h+='<div class="mini"><button class="mt" data-goto="'+m+'">'+new Date(vy,m,1).toLocaleDateString('en-GB',{month:'short'})+'</button>'+grid(vy,m,true)+'</div>';h+='</div>';}
+else h+=grid(vy,vm,false);
+h+='<div class="leg"><span><i style="background:var(--h2)"></i>Over target</span><span><i style="background:color-mix(in srgb,var(--h0) 22%,var(--card))"></i>On target</span><span><i style="background:color-mix(in srgb,var(--h0) 58%,var(--card))"></i>Well under</span><span><i style="background:var(--chip)"></i>Nothing eaten</span><span>Number = kcal (italic = planned)</span></div><div style="margin-top:10px"><button class="ghost" data-today="1">Go to today</button></div>';
+document.getElementById('cal').innerHTML=h;}
 
-  <div id="appContent" class="app-content-hidden">
+function pfi(l,k){return'<label>'+l+'<input type="number" inputmode="decimal" min="0" step="any" data-pf="'+k+'" value="'+esc(S.pf[k]||'')+'"></label>';}
+function pfs(l,k,o){return'<label>'+l+'<select data-pf="'+k+'">'+o.map(function(x){return'<option value="'+x[0]+'"'+(String(S.pf[k]||'')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label>';}
+function calcHTML(){var f=S.pf,H=+f.height,Wt=+f.weight,A=+f.age,T=+f.target,wk=+f.weeks,af=+f.act;
+if(!(H>0&&Wt>0&&A>0&&f.sex&&af>0))return'<p class="muted" style="margin:0">Fill in height, weight, age, sex and activity to see your maintenance calories.</p>';
+var bmr=10*Wt+6.25*H-5*A+(f.sex==='male'?5:-161),tdee=Math.round(bmr*af),o='<p style="margin:0">Maintenance: <b>'+tdee+' kcal a day</b> <span class="muted">(keeps your weight steady)</span></p>';
+if(!(T>0&&wk>0))return o+'<p class="muted" style="margin:6px 0 0">Add a goal weight and number of weeks to get a daily allowance.</p>';
+if(T>=Wt)return o+'<p class="muted" style="margin:6px 0 0">Your goal weight is not below your current weight, so no calorie reduction is needed.</p>';
+var kg=Wt-T,al=Math.max(0,Math.round(tdee-kg*7700/(wk*7))),rt=kg/wk;
+o+='<div class="big" style="margin-top:8px">'+al+' kcal a day</div><div class="muted">to lose '+kg.toFixed(1)+' kg in '+wk+' weeks ('+rt.toFixed(2)+' kg a week)</div>';
+if(al<Math.round(bmr)||rt>1)o+='<p class="warn">This is a very fast pace and goes below your resting needs. A longer period is usually safer. Please check with a doctor or dietitian.</p>';
+return o+'<button class="btn" style="margin-top:8px" data-usecal="'+al+'">Use '+al+' as my calorie target</button>';}
+function settingsHTML(){return'<section class="card"><h2>Daily targets</h2><p class="muted" style="margin:4px 0 0">Set your own numbers. Nothing is filled in for you.</p><div class="fld"><label>Calorie target (kcal a day)<input type="number" inputmode="numeric" min="0" step="50" data-goal="gk" placeholder="Not set" value="'+(S.gk||'')+'"></label><label>Water target (ml a day)<input type="number" inputmode="numeric" min="0" step="250" data-goal="gw" placeholder="Not set" value="'+(S.gw||'')+'"></label></div></section>'
++'<section class="card"><h2>Calorie calculator <span class="muted">(optional)</span></h2><p class="muted" style="margin:4px 0 0">For study only. Enter your own details to estimate a daily calorie allowance for reaching a goal weight in a set time. Your details stay in this browser.</p><div class="fld">'
++pfi('Height (cm)','height')+pfi('Current weight (kg)','weight')+pfi('Age (years)','age')+pfs('Sex','sex',[['','Select'],['female','Female'],['male','Male']])
++pfs('Activity level','act',[['','Select'],['1.2','Little or no exercise'],['1.375','Light, 1–3 days a week'],['1.55','Moderate, 3–5 days a week'],['1.725','Hard, 6–7 days a week']])
++pfi('Goal weight (kg)','target')+pfi('Weeks to reach it','weeks')
++'</div><div id="calcOut" style="margin-top:12px">'+calcHTML()+'</div><p class="muted" style="margin:10px 0 0">Uses the Mifflin-St Jeor formula and about 7,700 kcal per kg. It is an estimate, not medical advice.</p></section>';}
+function renderDay(){
+var k=sel,s=st(k),d=S.days[k]||{m:{},d:[]},nh=s.h[0]+s.h[1]+s.h[2],pc=S.gk>0?Math.min(100,s.ek/S.gk*100):0,pw=S.gw>0?Math.min(100,s.w/S.gw*100):0;
+var h='<div class="card row hd"><div><h1>'+fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</h1><span class="muted">'+(k===today?'Today':k<today?'Past day':'Upcoming')+'</span></div><div><button class="ghost" data-step="-1" aria-label="Previous day">‹</button> <button class="ghost" data-step="1" aria-label="Next day">›</button></div></div>';
+var pd=parse(k),mon=new Date(pd.getFullYear(),pd.getMonth(),pd.getDate()-((pd.getDay()+6)%7)),ws='<div class="strip hd">';
+for(var j=0;j<7;j++){var wd=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+j),wy=key(wd);ws+='<button class="c sd '+sc(wy)+(wy===k?' sel':'')+(wy===today?' today':'')+'" data-date="'+wy+'" aria-label="'+fmt(wy,{weekday:'long',day:'numeric',month:'long'})+'"><small>'+'MTWTFSS'.charAt(j)+'</small>'+wd.getDate()+'</button>';}
+h+=ws+'</div>';
+h+='<div class="pl"><div class="stats" style="margin-bottom:12px">'
++'<div class="card wide2"><div class="ringrow"><div class="ring" style="--p:'+pc+';--rc:'+(S.gk>0&&s.ek>S.gk*1.02?'var(--h2)':'var(--acc)')+'"><b>'+s.ek+'</b><small>kcal eaten</small></div><div><div class="big">'+(S.gk>0?(s.ek>S.gk?(s.ek-S.gk)+' over':(S.gk-s.ek)+' left'):'No target')+'</div><div class="muted">'+(S.gk>0?'Target '+S.gk+' kcal':'Set a target in Settings')+'</div><div class="muted">Planned '+s.pk+' kcal</div></div></div></div>'
++'<div class="card wide2"><div class="row"><div><div class="muted">Water</div><div class="big">'+s.w+' ml</div></div><div><button class="ghost" data-water="250">+250</button> <button class="ghost" data-water="500">+500</button></div></div><div class="bar"><i style="width:'+pw+'%"></i></div><div class="muted">'+(S.gw>0?'Goal '+S.gw+' ml':'Set a water goal in Settings')+'</div></div>'
++'<div class="card"><div class="muted">Food quality</div><div class="bar">'+(nh?'<i style="flex:'+s.h[0]+';background:var(--h0)"></i><i style="flex:'+s.h[1]+';background:var(--h1)"></i><i style="flex:'+s.h[2]+';background:var(--h2)"></i>':'')+'</div><div class="muted">'+s.h[0]+' healthy · '+s.h[1]+' moderate · '+s.h[2]+' unhealthy</div></div>'
++'<div class="card"><div class="muted">Diet</div><div class="bar">'+(s.n?'<i style="flex:'+s.v+';background:var(--h0)"></i><i style="flex:'+s.nv+';background:var(--h2)"></i>':'')+'</div><div class="muted">'+s.v+' veg · '+s.nv+' non-veg</div></div></div>';
+MEALS.forEach(function(m){var a=d.m[m]||[],kc=a.reduce(function(t,i){return t+i.c;},0);
+h+='<section class="card"><div class="row"><h2><span class="mi">'+MI[m]+'</span>'+m+'</h2><span>'+(kc?'<span class="muted">'+kc+' kcal</span> ':'')+'<button class="plus" data-open="'+m+'" aria-label="Add to '+m+'" aria-expanded="'+(open===m)+'">'+(open===m?'×':'+')+'</button></span></div>'
++(a.length?'<ul>'+a.map(function(i,x){return'<li class="'+(i.done?'done':'')+'"><input type="checkbox" data-done="'+m+'|'+x+'" '+(i.done?'checked':'')+' aria-label="Mark '+esc(i.n)+' as eaten"><span class="n">'+esc(i.n)+'</span><span class="chip '+(i.t==='veg'?'tv':'tn')+'">'+(i.t==='veg'?'Veg':'Non-veg')+'</span><span class="chip k'+i.h+'">'+HL[i.h]+'</span>'+(i.c?'<span class="kc">'+i.c+' kcal</span>':'')+'<button class="x" data-del="'+m+'|'+x+'" aria-label="Remove '+esc(i.n)+'">×</button></li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0">Nothing planned</p>')
++(open===m?'<div class="add" data-meal="'+m+'"><input type="text" data-f="n" placeholder="What will you eat?" maxlength="80" aria-label="Food for '+m+'"><input type="number" data-f="c" placeholder="kcal" min="0" aria-label="Calories"><select data-f="t" aria-label="Veg or non-veg"><option value="veg">Veg</option><option value="non">Non-veg</option></select><select data-f="h" aria-label="Health rating">'+opts(HL,0)+'</select><button class="btn" data-add="1">Save</button></div>':'')+'</section>';});
+h+='<section class="card"><div class="row"><h2><span class="mi">🥤</span>Drinks</h2><button class="plus" data-open="Drinks" aria-label="Add a drink" aria-expanded="'+(open==='Drinks')+'">'+(open==='Drinks'?'×':'+')+'</button></div>'
++(d.d.length?'<ul>'+d.d.map(function(x,i){return'<li><span class="n">'+esc(x.n)+'</span><span class="kc">'+x.ml+' ml'+(x.c?' · '+x.c+' kcal':'')+'</span><button class="x" data-ddel="'+i+'" aria-label="Remove drink">×</button></li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0">No drinks logged.</p>')
++(open==='Drinks'?'<div class="add" data-drink="1"><select data-f="n" aria-label="Drink">'+DR.map(function(x){return'<option>'+x+'</option>';}).join('')+'</select><input type="number" data-f="ml" placeholder="ml" min="0" value="250" aria-label="Amount in ml"><input type="number" data-f="c" placeholder="kcal" min="0" aria-label="Calories"><button class="btn" data-adddrink="1">Save</button></div>':'')+'</section>';
+// shopping list: 7 days from selected
+h+='</div><div class="mo">';var map={},i,dd;for(i=0;i<7;i++){dd=key(new Date(parse(k).getFullYear(),parse(k).getMonth(),parse(k).getDate()+i));items(dd).forEach(function(it){var n=it.n.trim().toLowerCase();(map[n]=map[n]||{n:it.n.trim(),c:0}).c++;});}
+var ks=Object.keys(map).sort();
+h+='<section class="card"><div class="row"><h2>Shopping list · next 7 days</h2><button class="link" data-clearbuy="1">Clear ticked</button></div>'
++(ks.length?'<ul>'+ks.map(function(n){var b=S.bought[n];return'<li class="'+(b?'done':'')+'"><input type="checkbox" data-buy="'+esc(n)+'" '+(b?'checked':'')+' aria-label="Got '+esc(map[n].n)+'"><span class="n">'+esc(map[n].n)+'</span>'+(map[n].c>1?'<span class="chip">×'+map[n].c+'</span>':'')+'</li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0">Plan meals and your list appears here.</p>')+'</section>';
+h+='<section class="card"><div class="row"><h2>Copy this day</h2><span class="ok">'+esc(note)+'</span></div><div class="add"><input type="date" id="copyTo" aria-label="Copy to date"><button class="ghost" data-copy="1">Copy plan to this date</button></div><p class="muted" style="margin:6px 0 0">Adds these meals to the chosen date. Useful for repeating a routine across the year.</p></section>';
+h+='</div><div class="st">'+settingsHTML()+'</div>';document.getElementById('day').innerHTML=h;}
+function render(){renderCal();renderDay();document.getElementById('lay').dataset.tab=tab;document.querySelectorAll('.tabs button').forEach(function(b){b.className=b.dataset.tab===tab?'on':'';});}
 
-  <!-- TODAY / DAY VIEW PAGE -->
-  <div class="page active" id="page-today">
-    <div class="head-row">
-      <div class="head-title">
-        <h1 id="dayTitle">Today</h1>
-        <p id="daySub">—</p>
-      </div>
-      <div class="head-actions">
-        <div class="sq-btn" id="prevDayBtn" title="Previous day">‹</div>
-        <div class="sq-btn" id="nextDayBtn" title="Next day">›</div>
-        <div class="sq-btn" id="settingsBtn" title="More">⚙</div>
-      </div>
-    </div>
-    <button class="jump-today-btn" id="jumpTodayBtn" style="display:none;">Jump to today →</button>
-
-    <div class="weighin-banner" id="weighinBanner" style="display:none;">
-      <div class="wb-text"><strong>Weekly weigh-in</strong><span>How much do you weigh today?</span></div>
-      <input type="number" inputmode="decimal" id="wbWeightInput" placeholder="kg" step="0.1">
-      <button type="button" id="wbLogBtn">Log</button>
-      <button type="button" class="wb-dismiss" id="wbDismissBtn" aria-label="Dismiss">✕</button>
-    </div>
-
-    <div class="summary-card">
-      <div class="cal-hero">
-        <div class="cal-ring" id="calRing">
-          <div class="cal-hole">
-            <div class="cr-value" id="calValue">0</div>
-            <div class="cr-label" id="calLabel">calories</div>
-          </div>
-        </div>
-        <div class="cal-stats">
-          <div class="cstat"><div class="label">Goal</div><div class="value" id="calGoalStat">—</div></div>
-          <div class="cstat"><div class="label">Remaining</div><div class="value" id="calRemainStat">—</div></div>
-          <div class="cstat"><div class="label">Entries</div><div class="value" id="calCountStat">0</div></div>
-        </div>
-      </div>
-      <div class="macro-bars" id="macroBars"></div>
-    </div>
-
-    <div id="mealSections"></div>
-  </div>
-
-  <!-- HISTORY PAGE -->
-  <div class="page" id="page-history">
-    <div class="head-row" style="margin-top:20px;">
-      <div class="head-title"><h1 style="font-size:22px;">History</h1><p>Every day you've logged</p></div>
-    </div>
-    <div class="history-stats" id="historyStats"></div>
-    <div class="heat-legend" id="heatLegend" style="display:none;">
-      <span class="hl-item"><i class="hl-dot" style="background:var(--green)"></i>Under goal</span>
-      <span class="hl-item"><i class="hl-dot" style="background:var(--red)"></i>Over goal</span>
-    </div>
-    <div id="historyContent"></div>
-    <div class="settings-section-title" id="weightHistTitle" style="margin:22px 2px 10px;display:none;">Weight check-ins</div>
-    <div id="weightHistContent"></div>
-  </div>
-
-  <!-- FOODS PAGE -->
-  <div class="page" id="page-foods">
-    <div class="head-row" style="margin-top:20px;">
-      <div class="head-title"><h1 style="font-size:22px;">Foods</h1><p>Tap one to log it instantly</p></div>
-    </div>
-    <div id="foodsContent"></div>
-  </div>
-
-  <!-- SETTINGS PAGE (list) -->
-  <div class="page" id="page-more">
-    <div class="head-row" style="margin-top:20px;">
-      <div class="head-title"><h1 style="font-size:22px;">Settings</h1><p>Calculator, data, and preferences</p></div>
-    </div>
-
-    <div class="settings-list">
-      <button type="button" class="settings-list-item" data-settings-target="settings-calc">
-        <div class="sli-icon">🧮</div>
-        <div class="sli-text"><strong>Calculator</strong><span>Work out your daily calories, or view your saved goal</span></div>
-        <div class="sli-chev">›</div>
-      </button>
-      <button type="button" class="settings-list-item" data-settings-target="settings-data">
-        <div class="sli-icon">⇅</div>
-        <div class="sli-text"><strong>Data</strong><span>Import, export, or reset your data</span></div>
-        <div class="sli-chev">›</div>
-      </button>
-      <button type="button" class="settings-list-item" data-settings-target="settings-appearance">
-        <div class="sli-icon">🎨</div>
-        <div class="sli-text"><strong>Appearance</strong><span>Light, dark, or system</span></div>
-        <div class="sli-chev">›</div>
-      </button>
-      <button type="button" class="settings-list-item" data-settings-target="settings-textsize">
-        <div class="sli-icon">🔤</div>
-        <div class="sli-text"><strong>Text size</strong><span>Make the app's text bigger or smaller</span></div>
-        <div class="sli-chev">›</div>
-      </button>
-    </div>
-
-    <p style="font-size:12.5px;color:var(--gray);text-align:center;margin-top:24px;line-height:1.6;">
-      Everything here lives only on this device.<br>Export a backup before switching phones or browsers.
-    </p>
-  </div>
-
-  <!-- SETTINGS: CALCULATOR -->
-  <div class="page" id="page-settings-calc">
-    <div class="head-row settings-subhead" style="margin-top:20px;">
-      <div class="sq-btn settings-back-btn" data-back="more" aria-label="Back">‹</div>
-      <div class="head-title"><h1 style="font-size:20px;">Calculator</h1><p>Work out your calories, or view what's saved</p></div>
-    </div>
-
-    <div class="seg-control" id="calcTabToggle">
-      <button type="button" class="seg-btn" data-calctab="calculate">Calculate</button>
-      <button type="button" class="seg-btn" data-calctab="mydata">My Data</button>
-    </div>
-
-    <div id="calcTabCalculate">
-      <div class="settings-section">
-        <div class="settings-section-title">Your profile</div>
-        <div class="seg-control" id="sexToggle">
-          <button type="button" class="seg-btn" data-sex="female">Female</button>
-          <button type="button" class="seg-btn" data-sex="male">Male</button>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Age</label>
-            <input type="number" inputmode="numeric" id="pAge" placeholder="e.g. 28">
-          </div>
-          <div class="field">
-            <label>Height (cm)</label>
-            <input type="number" inputmode="numeric" id="pHeight" placeholder="e.g. 165">
-          </div>
-        </div>
-        <div class="field">
-          <label>Current weight (kg)</label>
-          <input type="number" inputmode="decimal" id="pWeight" placeholder="e.g. 60" step="0.1">
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>Activity level</label>
-          <select id="pActivity" class="select-field">
-            <option value="sedentary">Sedentary — little or no exercise</option>
-            <option value="light">Light — active 1–3 days/week</option>
-            <option value="moderate">Moderate — active 3–5 days/week</option>
-            <option value="active">Active — active 6–7 days/week</option>
-            <option value="veryactive">Very active — hard daily exercise</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">Your goal</div>
-        <div class="seg-control" id="goalTypeToggle">
-          <button type="button" class="seg-btn" data-goal="lose">Lose weight</button>
-          <button type="button" class="seg-btn" data-goal="maintain">Maintain</button>
-          <button type="button" class="seg-btn" data-goal="gain">Gain weight</button>
-        </div>
-        <div class="field-row" id="goalTargetRow">
-          <div class="field">
-            <label>Target weight (kg)</label>
-            <input type="number" inputmode="decimal" id="pTargetWeight" placeholder="e.g. 55" step="0.1">
-          </div>
-          <div class="field">
-            <label>Reach it in (days)</label>
-            <input type="number" inputmode="numeric" id="pTimeframe" placeholder="e.g. 60">
-          </div>
-        </div>
-        <p class="gr-note error-note" id="goalTargetError" style="display:none;"></p>
-        <button class="btn-save" id="calcGoalBtn" style="width:100%;margin-top:2px;">Calculate</button>
-
-        <div class="goal-result" id="goalResult" style="display:none;">
-          <div class="gr-row"><span>BMR</span><b id="grBmr">—</b></div>
-          <div class="gr-row"><span>Maintenance (TDEE)</span><b id="grTdee">—</b></div>
-          <div class="gr-row highlight"><span>Your daily target</span><b id="grGoal">—</b></div>
-          <p class="gr-note" id="grNote"></p>
-          <button class="btn-save" id="applyCalcBtn" style="width:100%;margin-top:12px;">Use this as my goal</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="calcTabMyData" style="display:none;">
-      <div class="settings-section">
-        <div class="settings-section-title">Daily goals</div>
-        <p class="gr-note" style="margin-top:-4px;">This is what your Today page tracks against. Edit these by hand any time, or use Calculate to work them out.</p>
-        <div class="field">
-          <label>Calorie goal</label>
-          <input type="number" inputmode="numeric" id="goalCalories" placeholder="e.g. 2000">
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>Protein (g)</label>
-            <input type="number" inputmode="numeric" id="goalProtein" placeholder="—">
-          </div>
-          <div class="field">
-            <label>Carbs (g)</label>
-            <input type="number" inputmode="numeric" id="goalCarbs" placeholder="—">
-          </div>
-          <div class="field">
-            <label>Fat (g)</label>
-            <input type="number" inputmode="numeric" id="goalFat" placeholder="—">
-          </div>
-        </div>
-        <button class="btn-save" id="saveGoalsBtn" style="width:100%;margin-top:6px;">Save goals</button>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">Weekly weigh-in</div>
-        <p class="gr-note" style="margin-top:-4px;" id="weighInStatus">Log your weight once a week and I'll keep your calorie goal on track toward your target.</p>
-        <div class="field-row" style="align-items:flex-end;">
-          <div class="field" style="margin-bottom:0;">
-            <label>Today's weight (kg)</label>
-            <input type="number" inputmode="decimal" id="wiWeight" placeholder="e.g. 59.4" step="0.1">
-          </div>
-          <button class="btn-save" id="wiLogBtn" style="flex:none;width:auto;padding:11px 18px;margin-bottom:0;">Log</button>
-        </div>
-        <div id="weighInRecent"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS: DATA -->
-  <div class="page" id="page-settings-data">
-    <div class="head-row settings-subhead" style="margin-top:20px;">
-      <div class="sq-btn settings-back-btn" data-back="more" aria-label="Back">‹</div>
-      <div class="head-title"><h1 style="font-size:20px;">Data</h1><p>Backup, restore, or start over</p></div>
-    </div>
-    <div style="margin-top:4px;">
-      <button class="settings-menu-btn" id="moreExportBtn"><span class="mi">⇩</span> Export backup (.json)</button>
-      <button class="settings-menu-btn" id="moreImportBtn"><span class="mi">⇧</span> Import backup</button>
-      <button class="settings-menu-btn danger" id="moreResetBtn"><span class="mi">⟲</span> Reset all data</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none;">
-    </div>
-    <p style="font-size:12.5px;color:var(--gray);text-align:center;margin-top:24px;line-height:1.6;">
-      A backup includes your entries, saved foods, goals, profile, and weigh-ins.
-    </p>
-  </div>
-
-  <!-- SETTINGS: APPEARANCE -->
-  <div class="page" id="page-settings-appearance">
-    <div class="head-row settings-subhead" style="margin-top:20px;">
-      <div class="sq-btn settings-back-btn" data-back="more" aria-label="Back">‹</div>
-      <div class="head-title"><h1 style="font-size:20px;">Appearance</h1><p>Choose how Eatings looks</p></div>
-    </div>
-    <div class="settings-section">
-      <div class="seg-control" id="themeToggle">
-        <button type="button" class="seg-btn" data-theme="light">Light</button>
-        <button type="button" class="seg-btn" data-theme="dark">Dark</button>
-        <button type="button" class="seg-btn active" data-theme="system">System</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS: TEXT SIZE -->
-  <div class="page" id="page-settings-textsize">
-    <div class="head-row settings-subhead" style="margin-top:20px;">
-      <div class="sq-btn settings-back-btn" data-back="more" aria-label="Back">‹</div>
-      <div class="head-title"><h1 style="font-size:20px;">Text size</h1><p>Make the app's text bigger or smaller</p></div>
-    </div>
-    <div class="settings-section">
-      <div class="seg-control" id="textSizeToggle">
-        <button type="button" class="seg-btn" data-textsize="small">Small</button>
-        <button type="button" class="seg-btn" data-textsize="medium">Medium</button>
-        <button type="button" class="seg-btn" data-textsize="large">Large</button>
-        <button type="button" class="seg-btn" data-textsize="xlarge">X-Large</button>
-      </div>
-      <p class="gr-note" style="margin-top:6px;">This is what your calorie goal card looks like.</p>
-      <div class="summary-card" style="margin-top:10px;margin-bottom:0;">
-        <div class="cal-hero">
-          <div class="cal-ring" style="--pct:62;"><div class="cal-hole"><div class="cr-value">1240</div><div class="cr-label">calories</div></div></div>
-          <div class="cal-stats">
-            <div class="cstat"><div class="label">Goal</div><div class="value">2000</div></div>
-            <div class="cstat"><div class="label">Remaining</div><div class="value">760</div></div>
-            <div class="cstat"><div class="label">Entries</div><div class="value">4</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  </div><!-- /#appContent -->
-
-</div>
-
-<button class="fab" id="fabBtn">+</button>
-
-<div class="bottomnav">
-  <div class="nav-item active" data-page="today"><span>🍽</span>Today</div>
-  <div class="nav-item" data-page="history"><span>📅</span>History</div>
-  <div class="nav-item" data-page="foods"><span>⭐</span>Foods</div>
-  <div class="nav-item" data-page="more"><span>⚙</span>Settings</div>
-</div>
-
-<div class="toast" id="toast">
-  <span class="toast-msg" id="toastMsg"></span>
-  <button class="toast-undo" id="toastUndoBtn" style="display:none;">Undo</button>
-</div>
-
-<!-- generic confirm sheet -->
-<div class="overlay" id="confirmOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h2 id="confirmTitle">Are you sure?</h2>
-    <p class="sheet-sub" id="confirmSub"></p>
-    <div class="sheet-actions">
-      <button class="btn-cancel" id="confirmCancelBtn">Cancel</button>
-      <button class="btn-danger" id="confirmOkBtn">Confirm</button>
-    </div>
-  </div>
-</div>
-
-<!-- add / edit entry sheet -->
-<div class="overlay" id="entryOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header-row">
-      <h2 id="entryFormTitle">Log food</h2>
-      <button class="sheet-x" id="entryCloseX" aria-label="Close">✕</button>
-    </div>
-
-    <div class="seg-control" id="mealToggle">
-      <button type="button" class="seg-btn" data-meal="breakfast">Breakfast</button>
-      <button type="button" class="seg-btn" data-meal="lunch">Lunch</button>
-      <button type="button" class="seg-btn" data-meal="dinner">Dinner</button>
-      <button type="button" class="seg-btn" data-meal="snack">Snack</button>
-    </div>
-
-    <button type="button" class="pick-saved-btn" id="pickSavedBtn">⭐ Pick from your saved foods</button>
-
-    <div class="field" style="position:relative;">
-      <label>What did you eat?</label>
-      <input type="text" id="eName" placeholder="e.g. Grilled chicken salad" autocomplete="off">
-      <div class="suggest-dropdown" id="eSuggestDropdown"></div>
-    </div>
-
-    <div class="field">
-      <label>Calories</label>
-      <input type="number" inputmode="numeric" id="eCalories" placeholder="0">
-    </div>
-
-    <button type="button" class="macro-toggle-btn" id="macroToggleBtn">+ Add protein / carbs / fat</button>
-    <div class="field-row" id="macroFields" style="display:none;">
-      <div class="field">
-        <label>Protein (g)</label>
-        <input type="number" inputmode="numeric" id="eProtein" placeholder="—">
-      </div>
-      <div class="field">
-        <label>Carbs (g)</label>
-        <input type="number" inputmode="numeric" id="eCarbs" placeholder="—">
-      </div>
-      <div class="field">
-        <label>Fat (g)</label>
-        <input type="number" inputmode="numeric" id="eFat" placeholder="—">
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Time</label>
-      <input type="time" id="eTime">
-    </div>
-
-    <div class="field">
-      <div class="settings-row" style="margin-bottom:0;">
-        <div class="settings-row-text"><strong>Save to Foods</strong><span>Quick-add this next time</span></div>
-        <button type="button" class="toggle-switch" id="eSaveFoodToggle"><span class="knob"></span></button>
-      </div>
-    </div>
-
-    <div class="sheet-actions">
-      <button class="btn-cancel" id="entryFormCancel">Cancel</button>
-      <button class="btn-save" id="entryFormSave">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- entry action sheet (edit / delete) -->
-<div class="overlay" id="actionOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h2 id="actionTitle">Manage entry</h2>
-    <p class="sheet-sub" id="actionSub"></p>
-    <button class="choice-btn" id="actionEdit">
-      <div class="choice-icon edit">✎</div>
-      <div class="choice-text"><strong>Edit</strong><span>Change name, calories, or meal</span></div>
-    </button>
-    <button class="choice-btn" id="actionDelete">
-      <div class="choice-icon delete">🗑</div>
-      <div class="choice-text"><strong>Delete</strong><span>Remove this entry</span></div>
-    </button>
-    <button class="btn-cancel" id="actionCancel" style="width:100%;">Cancel</button>
-  </div>
-</div>
-
-<!-- saved food form sheet -->
-<div class="overlay" id="foodFormOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header-row">
-      <h2 id="foodFormTitle">Add food</h2>
-      <button class="sheet-x" id="foodFormCloseX" aria-label="Close">✕</button>
-    </div>
-    <div class="field">
-      <label>Name</label>
-      <input type="text" id="fName" placeholder="e.g. Protein shake">
-    </div>
-    <div class="field">
-      <label>Calories</label>
-      <input type="number" inputmode="numeric" id="fCalories" placeholder="0">
-    </div>
-    <div class="field-row">
-      <div class="field">
-        <label>Protein (g)</label>
-        <input type="number" inputmode="numeric" id="fProtein" placeholder="—">
-      </div>
-      <div class="field">
-        <label>Carbs (g)</label>
-        <input type="number" inputmode="numeric" id="fCarbs" placeholder="—">
-      </div>
-      <div class="field">
-        <label>Fat (g)</label>
-        <input type="number" inputmode="numeric" id="fFat" placeholder="—">
-      </div>
-    </div>
-    <div class="field">
-      <label>Icon</label>
-      <div class="icon-picker" id="foodIconPicker"></div>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn-cancel" id="foodFormCancel">Cancel</button>
-      <button class="btn-save" id="foodFormSave">Save food</button>
-    </div>
-    <button class="btn-delete" id="foodFormDelete" style="display:none;">Delete this food</button>
-  </div>
-</div>
-
-<!-- quick-log meal picker (tapping a saved food) -->
-<div class="overlay" id="quickLogOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h2>Log to which meal?</h2>
-    <p class="sheet-sub" id="quickLogSub"></p>
-    <div class="quick-meal-grid">
-      <button class="quick-meal-btn" data-meal="breakfast">🌅<span>Breakfast</span></button>
-      <button class="quick-meal-btn" data-meal="lunch">☀️<span>Lunch</span></button>
-      <button class="quick-meal-btn" data-meal="dinner">🌙<span>Dinner</span></button>
-      <button class="quick-meal-btn" data-meal="snack">🍪<span>Snack</span></button>
-    </div>
-    <button class="btn-cancel" id="quickLogCancel" style="width:100%;margin-top:4px;">Cancel</button>
-  </div>
-</div>
-
-<!-- pick saved food (from within add flow) -->
-<div class="overlay" id="foodPickerOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <div class="sheet-header-row">
-      <h2>Preset foods</h2>
-      <button class="sheet-x" id="foodPickerCloseX" aria-label="Close">✕</button>
-    </div>
-    <p class="sheet-sub">Tap one to fill in the details below</p>
-    <div id="foodPickerList"></div>
-  </div>
-</div>
-
-<script src="assets/js/app.js"></script>
-
+function sync(){var p=parse(sel);vy=p.getFullYear();vm=p.getMonth();}
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var D=t.dataset;note='';if(!D.open&&!D.add&&!D.adddrink)open=null;
+if(D.open){open=open===D.open?null:D.open;render();var fi=document.querySelector('.add [data-f=n]');if(open&&open!=='Drinks'&&fi)fi.focus();}
+else if(D.tab){tab=D.tab;render();window.scrollTo(0,0);}
+else if(D.view){view=D.view;tab='cal';render();}
+else if(D.date){sel=D.date;sync();if(t.closest('#cal')){tab='day';window.scrollTo(0,0);}render();}
+else if(D.nav){var n=Number(D.nav);if(view==='year')vy+=n;else{var x=new Date(vy,vm+n,1);vy=x.getFullYear();vm=x.getMonth();}renderCal();}
+else if(D.goto){vm=Number(D.goto);view='month';render();}
+else if(D.today){sel=today;sync();tab='day';render();window.scrollTo(0,0);}
+else if(D.step){var p=parse(sel);sel=key(new Date(p.getFullYear(),p.getMonth(),p.getDate()+Number(D.step)));sync();render();}
+else if(D.add){var b=t.closest('.add'),n=b.querySelector('[data-f=n]').value.trim();if(!n){b.querySelector('[data-f=n]').focus();return;}
+L(sel,b.dataset.meal).push({n:n,c:Math.max(0,Number(b.querySelector('[data-f=c]').value)||0),t:b.querySelector('[data-f=t]').value,h:Number(b.querySelector('[data-f=h]').value),done:false});open=null;save();render();
+var f=document.querySelector('[data-meal="'+b.dataset.meal+'"] [data-f=n]');if(f)f.focus();}
+else if(D.del){var a=D.del.split('|');L(sel,a[0]).splice(Number(a[1]),1);save();render();}
+else if(D.adddrink){var b2=t.closest('.add');W(sel).d.push({n:b2.querySelector('[data-f=n]').value,ml:Math.max(0,Number(b2.querySelector('[data-f=ml]').value)||0),c:Math.max(0,Number(b2.querySelector('[data-f=c]').value)||0)});open=null;save();render();}
+else if(D.ddel){W(sel).d.splice(Number(D.ddel),1);save();render();}
+else if(D.water){W(sel).d.push({n:'Water',ml:Number(D.water),c:0});save();render();}
+else if(D.clearbuy){S.bought={};save();render();}
+else if(D.usecal){S.gk=Number(D.usecal);save();render();}
+else if(D.copy){var to=document.getElementById('copyTo').value;if(!to||to===sel){note='Pick a different date first.';renderDay();return;}
+var src=W(sel),dst=W(to);MEALS.forEach(function(m){(src.m[m]||[]).forEach(function(i){L(to,m).push({n:i.n,c:i.c,t:i.t,h:i.h,done:false});});});
+src.d.forEach(function(x){dst.d.push({n:x.n,ml:x.ml,c:x.c});});save();note='Copied to '+fmt(to,{day:'numeric',month:'short',year:'numeric'});render();}});
+document.addEventListener('change',function(e){var t=e.target,D=t.dataset;
+if(D.done){var a=D.done.split('|');L(sel,a[0])[Number(a[1])].done=t.checked;save();render();}
+else if(D.goal){S[D.goal]=Math.max(0,Number(t.value)||0);save();render();}
+else if(D.buy){if(t.checked)S.bought[D.buy]=true;else delete S.bought[D.buy];save();render();}});
+document.addEventListener('input',function(e){var D=e.target.dataset;if(D&&D.pf){S.pf[D.pf]=e.target.value;save();var co=document.getElementById('calcOut');if(co)co.innerHTML=calcHTML();}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f){var b=e.target.closest('.add').querySelector('.btn');if(b)b.click();}});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
 </body>
 </html>
